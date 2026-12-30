@@ -1,0 +1,18 @@
+{
+  "appName": "দিশারী বাংলা (Dishari Bangla) — Flat-Root Mobile-Upload & APK Ready Edition (v9.2.0)",
+  "version": "9.2.0",
+  "updated": "2026-12-30",
+  "packs": [
+    "pack1_panchayat_master.json",
+    "pack2_panchayat_mocks_civil_interview.json",
+    "pack3_language_descriptive_vocab_master.json",
+    "pack4_gs_polity_history_geography_wbcs_clerkship.json",
+    "pack5_science_economy_cdp_reasoning_mega.json",
+    "pack6_panchayat_vol1_mocks4_5_deep_notes.json",
+    "pack7_panchayat_vol2_mocks6_7_deep_notes.json",
+    "pack8_panchayat_vol3_mocks8_9_deep_notes.json",
+    "pack9_panchayat_vol4_mocks10_11_deep_notes.json",
+    "pack10_panchayat_vol5_mocks12_13_deep_notes.json",
+    "pack11_panchayat_vol6_mocks14_15_final_notes.json"
+  ]
+}

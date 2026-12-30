@@ -21,31 +21,31 @@
   ],
   "icons": [
     {
-      "src": "./assets/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/icon-maskable-512.png",
+      "src": "./icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "./assets/icon-192.svg",
+      "src": "./icon-192.svg",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./assets/icon-512.svg",
+      "src": "./icon-512.svg",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -53,14 +53,14 @@
   ],
   "screenshots": [
     {
-      "src": "./assets/screenshot-desktop.png",
+      "src": "./screenshot-desktop.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
       "label": "দিশারী বাংলা — ড্যাশবোর্ড ও ১৫/১৫ WBPRMS পঞ্চায়েত মক হাব"
     },
     {
-      "src": "./assets/screenshot-mobile.png",
+      "src": "./screenshot-mobile.png",
       "sizes": "540x960",
       "type": "image/png",
       "form_factor": "narrow",
@@ -74,7 +74,7 @@
       "url": "./index.html#panchayat",
       "icons": [
         {
-          "src": "./assets/icon-192.png",
+          "src": "./icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -86,7 +86,7 @@
       "url": "./index.html#notes",
       "icons": [
         {
-          "src": "./assets/icon-192.png",
+          "src": "./icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }

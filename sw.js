@@ -1,37 +1,37 @@
-/* দিশারী বাংলা (Dishari Bangla) — Production Service Worker v9.1.0 */
-const CACHE_VERSION = 'dishari-bangla-v9.1.0';
+/* দিশারী বাংলা (Dishari Bangla) — Production Service Worker v9.2.0 */
+const CACHE_VERSION = 'dishari-bangla-v9.2.0';
 
-// Lightweight core shell (fast atomic install)
 const CORE_SHELL_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.webmanifest',
-  './assets/favicon.svg',
-  './assets/icon-192.svg',
-  './assets/icon-512.svg',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/icon-maskable-512.png',
-  './assets/apple-touch-icon.png',
-  './data/manifest.json'
+  './favicon.svg',
+  './icon-192.svg',
+  './icon-512.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png',
+  './data_manifest.json'
 ];
 
-// Large offline bundle cached best-effort so slow mobile networks never abort SW install
 const LARGE_OFFLINE_ASSETS = [
-  './data/packs_bundle.js'
+  './packs_bundle.js'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION).then(async (cache) => {
-      await cache.addAll(CORE_SHELL_ASSETS);
+      await Promise.allSettled(
+        CORE_SHELL_ASSETS.map((url) =>
+          fetch(url).then((res) => { if (res && res.ok) return cache.put(url, res); }).catch(() => {})
+        )
+      );
       await Promise.allSettled(
         LARGE_OFFLINE_ASSETS.map((url) =>
-          fetch(url).then((res) => {
-            if (res && res.ok) return cache.put(url, res);
-          }).catch(() => {})
+          fetch(url).then((res) => { if (res && res.ok) return cache.put(url, res); }).catch(() => {})
         )
       );
     })
@@ -60,8 +60,7 @@ self.addEventListener('fetch', (event) => {
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
-  // Network-first with guaranteed Response fallback for JSON data packs
-  if (reqUrl.pathname.includes('/data/') && reqUrl.pathname.endsWith('.json')) {
+  if (reqUrl.pathname.endsWith('.json') && !reqUrl.pathname.endsWith('.webmanifest')) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
@@ -76,7 +75,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first with safe background refresh & guaranteed Response fallback for static app shell
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)

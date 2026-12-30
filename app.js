@@ -368,24 +368,46 @@
     return { ok: true };
   }
 
-  // ===== Smart Zero-Double-Download Pack Loader (Single Bundle + Incremental Manifest Diff) =====
+  // Helper: dynamically load fallback script (e.g., ./data/packs_bundle.js if user placed bundle in data/)
+  function loadExternalScript(src) {
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+
+  // ===== Smart Flat-Root + Subfolder Auto-Discovering Pack Loader =====
   async function loadAllPacks() {
     let packs = [];
+
+    // Fallback: if ./packs_bundle.js was placed inside ./data/, auto-load it dynamically
+    if ((!Array.isArray(window.PB_BUNDLED_PACKS) || !window.PB_BUNDLED_PACKS.length) && window.location.protocol !== 'file:') {
+      await loadExternalScript('./data/packs_bundle.js');
+    }
+
     const hasBundle = Array.isArray(window.PB_BUNDLED_PACKS) && window.PB_BUNDLED_PACKS.length > 0;
     const bundledNames = new Set(Array.isArray(window.PB_BUNDLED_FILENAMES) ? window.PB_BUNDLED_FILENAMES : []);
 
     if (hasBundle) {
       packs = window.PB_BUNDLED_PACKS.slice();
       DB.loadSource = window.location.protocol === 'file:'
-        ? 'Offline Bundle (data/packs_bundle.js)'
-        : 'Single-Request Bundle (Zero Double-Download)';
+        ? 'Offline Bundle (packs_bundle.js)'
+        : 'Single-Request Bundle (packs_bundle.js)';
     }
 
-    // On HTTP/HTTPS, check lightweight manifest.json (~0.8 KB) ONLY to fetch any newly added extra packs
+    // On HTTP/HTTPS, check data_manifest.json (root) OR data/manifest.json ONLY for extra packs not in bundle
     if (window.location.protocol !== 'file:') {
-      try {
-        const mRes = await fetch('./data/manifest.json', { cache: 'no-cache' });
-        if (mRes.ok) {
+      const manifestCandidates = [
+        { url: './data_manifest.json', base: './' },
+        { url: './data/manifest.json', base: './data/' }
+      ];
+      for (const cand of manifestCandidates) {
+        try {
+          const mRes = await fetch(cand.url, { cache: 'no-cache' });
+          if (!mRes.ok) continue;
           const manifest = await mRes.json();
           const manifestList = Array.isArray(manifest.packs) ? manifest.packs : [];
           const missingFiles = hasBundle && bundledNames.size > 0
@@ -393,22 +415,29 @@
             : manifestList;
 
           if (missingFiles.length > 0) {
-            const fetched = await Promise.all(
-              missingFiles.map(async (fname) => {
-                const r = await fetch('./data/' + fname, { cache: 'no-cache' });
-                if (!r.ok) throw new Error('Failed ' + fname);
-                return r.json();
-              })
-            );
-            packs = hasBundle ? packs.concat(fetched) : fetched;
-            DB.loadSource = hasBundle
-              ? 'Bundle + ' + fetched.length + ' New Manifest Pack(s)'
-              : 'GitHub Pages / HTTP (data/manifest.json)';
+            const fetched = [];
+            for (const fname of missingFiles) {
+              let r = await fetch(cand.base + fname, { cache: 'no-cache' });
+              if (!r.ok && cand.base !== './data/') r = await fetch('./data/' + fname, { cache: 'no-cache' });
+              if (!r.ok && cand.base !== './') r = await fetch('./' + fname, { cache: 'no-cache' });
+              if (r.ok) fetched.push(await r.json());
+            }
+            if (fetched.length > 0) {
+              packs = hasBundle ? packs.concat(fetched) : fetched;
+              DB.loadSource = hasBundle
+                ? 'Bundle + ' + fetched.length + ' Extra Pack(s)'
+                : 'GitHub Pages / HTTP (' + cand.url + ')';
+            }
           }
+          break;
+        } catch (err) {
+          if (!hasBundle) console.warn('Manifest check skipped for ' + cand.url, err);
         }
-      } catch (err) {
-        if (!hasBundle) console.warn('Manifest fetch failed:', err);
       }
+    }
+
+    if (!packs.length) {
+      DB.loadSource = '⚠️ ডেটা ফাইল (packs_bundle.js) পাওয়া যায়নি!';
     }
 
     // Merge user-imported custom packs from localStorage
@@ -680,7 +709,9 @@
 
     // Quick-Launch Full Mocks
     const qmHost = document.getElementById('dashQuickMocks');
-    qmHost.innerHTML = DB.mocks.map(m => `
+    qmHost.innerHTML = !DB.mocks.length
+      ? '<div class="card" style="grid-column:1/-1;border-left:4px solid var(--warn);"><strong>⚠️ ডেটা ফাইল (<code>packs_bundle.js</code>) পাওয়া যায়নি!</strong><div style="font-size:0.86rem;color:var(--muted);margin-top:6px;">GitHub-এ <code>index.html</code>-এর সাথে <code>packs_bundle.js</code> ফাইলটিও আপলোড করো এবং পেজ রিলোড দাও।</div></div>'
+      : DB.mocks.map(m => `
       <div style="border:1px solid var(--border);border-radius:12px;padding:13px;background:var(--surface-2);display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
         <div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
@@ -780,7 +811,9 @@
   // ===== 2. PANCHAYAT MEGA HUB =====
   function renderPanchayatHub() {
     const pMocks = DB.panchayatMocks;
-    document.getElementById('panchayatMocksGrid').innerHTML = pMocks.map(m => `
+    document.getElementById('panchayatMocksGrid').innerHTML = !pMocks.length
+      ? '<div class="card" style="grid-column:1/-1;border-left:4px solid var(--warn);"><strong>⚠️ ডেটা প্যাক লোড হয়নি (0 প্যাক)!</strong><div style="font-size:0.88rem;color:var(--muted);margin-top:6px;">GitHub রিপোজিটরিতে <code>index.html</code>-এর পাশেই <code>packs_bundle.js</code> (৪ MB) ফাইলটি আপলোড করা হয়েছে কি না যাচাই করো, অথবা <button type="button" class="btn btn-outline btn-sm" data-goto="packs">📦 প্যাক ও ব্যাকআপ</button> থেকে JSON প্যাক ইমপোর্ট করো।</div></div>'
+      : pMocks.map(m => `
       <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
         <div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
@@ -1324,6 +1357,10 @@
   }
 
   function launchCBT(config) {
+    if (!config || !Array.isArray(config.questions) || !config.questions.length) {
+      toast('⚠️ কোনো প্রশ্ন লোড হয়নি! GitHub-এ packs_bundle.js ফাইলটি আপলোড হয়েছে কি না যাচাই করো।');
+      return;
+    }
     if (CBT && CBT.timerId) clearInterval(CBT.timerId);
     const sections = [];
     const secMap = new Map();
@@ -1437,8 +1474,10 @@
   }
 
   function renderCBT() {
-    if (!CBT) return;
+    if (!CBT || !CBT.questions.length) return;
+    if (CBT.cur < 0 || CBT.cur >= CBT.questions.length) CBT.cur = 0;
     const q = CBT.questions[CBT.cur];
+    if (!q) return;
     CBT.visited.add(CBT.cur);
     const keys = ['A', 'B', 'C', 'D'];
 
@@ -1700,6 +1739,8 @@
     });
     const reloadBtn = document.getElementById('errorReloadBtn');
     if (reloadBtn) reloadBtn.addEventListener('click', () => window.location.reload());
+    const dismissBtn = document.getElementById('errorDismissBtn');
+    if (dismissBtn) dismissBtn.addEventListener('click', () => { const b = document.getElementById('globalErrorBanner'); if (b) b.hidden = true; });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -1884,7 +1925,7 @@
     });
 
     document.getElementById('exportProgressBtn').addEventListener('click', () => {
-      const payload = Object.assign({ exportedAt: new Date().toISOString(), appVersion: '9.1.0' }, USER);
+      const payload = Object.assign({ exportedAt: new Date().toISOString(), appVersion: '9.2.0' }, USER);
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2021,6 +2062,7 @@
       if (startSubj) {
         const s = startSubj.dataset.startSubjMock;
         const pool = shuffleArray(DB.questions.filter(q => q.subject === s)).slice(0, 25);
+        if (!pool.length) { toast('⚠️ এই বিষয়ে কোনো প্রশ্ন লোড হয়নি! packs_bundle.js আপলোড হয়েছে কি না দেখো।'); return; }
         launchCBT({ id: 'subj_' + Date.now(), title: s + ' মিনি-মক (' + pool.length + ' প্রশ্ন)', durationMin: Math.max(15, pool.length), neg: 0.25, questions: pool });
         return;
       }
@@ -2032,6 +2074,7 @@
         const kws = kw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
         let pool = kw === 'ALL' ? DB.questions.slice() : DB.questions.filter(q => kws.some(k => (q.subject || '').toLowerCase().includes(k)));
         if (!pool.length) pool = DB.questions.slice();
+        if (!pool.length) { toast('⚠️ প্রশ্ন ডেটা লোড হয়নি! GitHub-এ packs_bundle.js ফাইলটি index.html-এর পাশে আপলোড করো।'); return; }
         pool = shuffleArray(pool).slice(0, 25);
         launchCBT({ id: 'drill_' + Date.now(), title: title + ' (' + pool.length + ' প্রশ্ন)', durationMin: Math.max(15, pool.length), neg: 0.25, questions: pool });
         return;

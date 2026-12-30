@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>দিশারী বাংলা (Dishari Bangla) — Pro Exam Portal</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,7 +18,7 @@
 </head>
 <body>
   <a href="#mainContent" class="skip-link">মূল বিষয়বস্তুতে যান (Skip to main content)</a>
-  <div id="globalErrorBanner" class="error-banner no-print" role="alert" hidden><span>⚠️ একটি অপ্রত্যাশিত ত্রুটি হয়েছে। ডেটা সুরক্ষিত আছে।</span><button id="errorReloadBtn" class="btn btn-sm btn-outline" type="button">রিলোড করুন</button></div>
+  <div id="globalErrorBanner" class="error-banner no-print" role="alert" hidden><span id="globalErrorText">⚠️ একটি অপ্রত্যাশিত ত্রুটি হয়েছে। ডেটা সুরক্ষিত আছে।</span><div style="display:flex;gap:6px;"><button id="errorReloadBtn" class="btn btn-sm btn-outline" type="button">রিলোড করুন</button><button id="errorDismissBtn" class="btn btn-sm btn-outline" type="button" aria-label="বার্তা বন্ধ করুন">✕</button></div></div>
 
   <!-- Permanent Topbar with LEFT Hamburger Menu -->
   <header class="topbar no-print">
@@ -87,7 +87,7 @@
       </button>
     </nav>
     <div class="drawer-footer">
-      <div><strong>Dishari Bangla Pro v9.1.0</strong></div>
+      <div><strong>Dishari Bangla Pro v9.2.0</strong></div>
       <div>মডুলার ডেটা ইঞ্জিন · ০% ডুপ্লিকেট · অফলাইন রেডি</div>
     </div>
   </aside>
@@ -447,7 +447,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Offline Fallback Bundle (works when double-clicked via file://; http/https uses data/manifest.json) -->
-  <script src="./data/packs_bundle.js" defer></script>
+  <script src="./packs_bundle.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>
