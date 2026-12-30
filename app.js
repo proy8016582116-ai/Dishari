@@ -5,6 +5,13 @@
   const CUSTOM_PACKS_KEY = 'pb_pro_v6_custom_packs';
   const ACTIVE_CBT_KEY = 'pb_pro_v8_active_cbt';
   const STATE_SCHEMA_VERSION = 2;
+  const DEFAULT_CREATOR_PHOTO = './creator-prasenjit.png';
+  const DEFAULT_CREATOR_PROFILE = {
+    name: 'প্রসেনজিৎ রায়',
+    tagline: 'দিশারী বাংলা — WBCS · পঞ্চায়েত · নির্মাণ সহায়ক · Clerkship · TET · WBP',
+    bio: 'পশ্চিমবঙ্গের সব প্রধান সরকারি পরীক্ষার আসল ফুল-মার্ক CBT মক টেস্ট, ৫৪টি গভীর অধ্যায় ও ২,১৪০+ যাচাইকৃত দ্বিভাষিক প্রশ্ন এক জায়গায়।',
+    photoDataUrl: ''
+  };
   const MAX_IMPORT_BYTES = 2 * 1024 * 1024; // 2 MB per JSON import
   const ALLOWED_HTML_TAGS = new Set([
     'H1', 'H2', 'H3', 'H4', 'P', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY',
@@ -16,7 +23,7 @@
   const I18N = {
     bn: {
       brandName: 'দিশারী বাংলা',
-      brandSub: 'পঞ্চায়েত · WBCS · Clerkship · TET · WBP',
+      brandSub: 'WB Exam Portal',
       drawerTitle: '📚 দিশারী বাংলা মেনু',
       dsQs: 'যাচাইকৃত প্রশ্ন',
       dsMocks: 'সম্পন্ন মক',
@@ -33,7 +40,7 @@
       heroTitle: 'দিশারী বাংলা — ১০/১০ এক্সাম কমান্ড সেন্টার',
       heroSub: 'পশ্চিমবঙ্গ গ্রাম পঞ্চায়েত (WBPRMS), WBCS, WBPSC Clerkship, Primary TET, School SI ও WBP/KP-র জন্য পাঠ্যবই-মানের ৪৫টি গভীর নোটস, ১৮টি আসল ফুল-মার্ক CBT মক টেস্ট এবং ১,৭৫০+ যাচাইকৃত প্রশ্নভান্ডার।',
       btnPanchayatHub: '🏛️ পঞ্চায়েত মেগা হাব',
-      btnReadNotes: '📖 ৪৫ অধ্যায়ের নোটস পড়ো',
+      btnReadNotes: '📖 ৫৪টি অধ্যায় পড়ো',
       btnTakeMock: '⏱️ ফুল মক টেস্ট দাও',
       cdTitle: '🔥 পরবর্তী সাপ্তাহিক মেগা মক (রবিবার রাত ৮:০০)',
       kpiQsLbl: 'হাতে-তৈরি বাইলিঙ্গুয়াল প্রশ্ন',
@@ -67,7 +74,7 @@
       kpiNotesSub: '২,৭২,৭০০+ অক্ষর · Exam Traps সহ',
       kpiVocabSub: '১২ মডেল উত্তর + ৫০০ শব্দভান্ডার',
       dashQuickTitle: '🚀 দ্রুত শুরু করো (জনপ্রিয় ফুল মক)',
-      btnViewAllMocks: 'সকল ১৮টি মক ▶',
+      btnViewAllMocks: 'সকল ২২টি মক ▶',
       dailyTitle: '⚡ আজকের বাছাইকৃত প্র্যাকটিস (Daily PYQ)',
       btnPrev: '◀ পূর্ববর্তী', btnNext: 'পরবর্তী ▶',
       goalsTitle: '🎯 দৈনিক স্টাডি লক্ষ্য',
@@ -112,11 +119,26 @@
       dynAnsLbl: 'উত্তর', dynUnansLbl: 'উত্তরহীন', dynRevLbl: 'রিভিউ', dynUnvisLbl: 'অদেখা',
       dynTotalQs: 'মোট প্রশ্ন', dynAnswered: 'উত্তর দিয়েছ', dynRemaining: 'বাকি রয়েছে',
       dynFinalScore: 'চূড়ান্ত স্কোর', dynCorrectAns: 'সঠিক উত্তর', dynWrongAns: 'ভুল উত্তর', dynAccuracy: 'সঠিকতার হার',
-      dynSkipped: 'বাদ', dynAllQs: 'সব প্রশ্ন', dynWrongOnly: 'শুধু ভুল', dynSkipOnly: 'উত্তরহীন', dynCorrectOnly: 'সঠিক'
+      dynSkipped: 'বাদ', dynAllQs: 'সব প্রশ্ন', dynWrongOnly: 'শুধু ভুল', dynSkipOnly: 'উত্তরহীন', dynCorrectOnly: 'সঠিক',
+      creatorBadge: '✨ ব্যক্তিগত প্রস্তুতি পোর্টাল',
+      btnEditProfile: '✏️ প্রোফাইল ও ছবি',
+      kpiQsShort: 'ইউনিক প্রশ্ন', kpiNotesShort: 'সম্পন্ন অধ্যায়', kpiMocksShort: 'সম্পন্ন মক', kpiAccShort: 'গড় সঠিকতা',
+      examHubHeading: '🎯 পরীক্ষা বেছে নিয়ে সরাসরি প্রস্তুতি শুরু করো',
+      quickRevTitle: '⚡ দ্রুত রিভিশন ও সাম্প্রতিক ফলাফল',
+      btnFullReport: 'সম্পূর্ণ রিপোর্ট',
+      profileModalTitle: '👤 আমার প্রোফাইল ও ব্র্যান্ডিং',
+      btnUploadPhoto: '📷 নতুন ছবি বেছে নাও',
+      btnResetPhoto: '↺ ডিফল্ট ছবি রাখো',
+      lblProfName: 'নাম (Name)',
+      lblProfTagline: 'ট্যাগলাইন / পরিচিতি',
+      lblProfBio: 'সংক্ষিপ্ত বার্তা',
+      btnSaveProfile: '💾 সেভ করো',
+      btnOpenHub: 'খোলো ▶',
+      btnStartNow: 'শুরু করো ▶'
     },
     en: {
       brandName: 'Dishari Bangla',
-      brandSub: 'Panchayat · WBCS · Clerkship · TET · WBP',
+      brandSub: 'WB Exam Portal',
       drawerTitle: '📚 Dishari Bangla Menu',
       dsQs: 'Verified Qs',
       dsMocks: 'Mocks Done',
@@ -133,7 +155,7 @@
       heroTitle: 'Dishari Bangla — 10/10 Exam Command Centre',
       heroSub: '45 textbook-grade chapters, 18 full-mark CBT mock tests (15/15 WBPRMS Gram Panchayat + WBCS/Clerkship/WBP), and 1,750+ verified bilingual questions — 100% offline-ready.',
       btnPanchayatHub: '🏛️ Panchayat Mega Hub',
-      btnReadNotes: '📖 Read 45 Study Chapters',
+      btnReadNotes: '📖 Read 54 Chapters',
       btnTakeMock: '⏱️ Start Full Mock Test',
       cdTitle: '🔥 Next Weekly Mega Mock (Sunday 8:00 PM)',
       kpiQsLbl: 'Handcrafted Bilingual Questions',
@@ -167,7 +189,7 @@
       kpiNotesSub: '272,700+ Chars · With Exam Traps',
       kpiVocabSub: '12 Model Answers + 500 Vocabulary',
       dashQuickTitle: '🚀 Quick Launch (Featured Full Mocks)',
-      btnViewAllMocks: 'All 18 Mocks ▶',
+      btnViewAllMocks: 'All 22 Mocks ▶',
       dailyTitle: '⚡ Daily Selected Practice (PYQ)',
       btnPrev: '◀ Prev', btnNext: 'Next ▶',
       goalsTitle: '🎯 Daily Study Goals',
@@ -212,7 +234,22 @@
       dynAnsLbl: 'Answered', dynUnansLbl: 'Not Ans', dynRevLbl: 'Review', dynUnvisLbl: 'Unvisited',
       dynTotalQs: 'Total Questions', dynAnswered: 'Answered', dynRemaining: 'Unanswered',
       dynFinalScore: 'Final Score', dynCorrectAns: 'Correct', dynWrongAns: 'Wrong', dynAccuracy: 'Accuracy',
-      dynSkipped: 'Skipped', dynAllQs: 'All Qs', dynWrongOnly: 'Wrong Only', dynSkipOnly: 'Skipped', dynCorrectOnly: 'Correct'
+      dynSkipped: 'Skipped', dynAllQs: 'All Qs', dynWrongOnly: 'Wrong Only', dynSkipOnly: 'Skipped', dynCorrectOnly: 'Correct',
+      creatorBadge: '✨ Personal Prep Portal',
+      btnEditProfile: '✏️ Profile & Photo',
+      kpiQsShort: 'Unique Qs', kpiNotesShort: 'Chapters Done', kpiMocksShort: 'Mocks Taken', kpiAccShort: 'Avg Accuracy',
+      examHubHeading: '🎯 Pick an Exam & Start Studying Directly',
+      quickRevTitle: '⚡ Quick Revision & Recent Results',
+      btnFullReport: 'Full Report',
+      profileModalTitle: '👤 Creator Profile & Branding',
+      btnUploadPhoto: '📷 Choose New Photo',
+      btnResetPhoto: '↺ Reset Default Photo',
+      lblProfName: 'Display Name',
+      lblProfTagline: 'Tagline / Subtitle',
+      lblProfBio: 'Short Bio / Welcome Note',
+      btnSaveProfile: '💾 Save Profile',
+      btnOpenHub: 'Open Hub ▶',
+      btnStartNow: 'Start Mock ▶'
     }
   };
 
@@ -220,14 +257,6 @@
     const dict = UI.lang === 'en' ? I18N.en : I18N.bn;
     return dict[key] !== undefined ? dict[key] : (I18N.bn[key] || '');
   }
-
-  const DEFAULT_GOALS = [
-    { id: 'g1', text: 'কমপক্ষে ১টি পূর্ণাঙ্গ নোটস অধ্যায় ও তার ৫-প্রশ্নের মিনি-কুইজ শেষ করা', textEn: 'Complete at least 1 full study chapter and its 5-question self-check quiz' },
-    { id: 'g2', text: '১টি ফুল-মার্ক বা বিষয়ভিত্তিক CBT মক টেস্ট দেওয়া ও ভুল বিশ্লেষণ করা', textEn: 'Attempt 1 full-mark or subject CBT mock test and review every wrong answer' },
-    { id: 'g3', text: 'আজকের ২০টি বাছাইকৃত প্র্যাকটিস প্রশ্ন (Daily PYQ) সমাধান করা', textEn: 'Solve today’s 20 selected Daily PYQ practice questions' },
-    { id: 'g4', text: 'ভোকাবুলারি ও বাগধারা ভান্ডার থেকে ২০টি নতুন শব্দ রিভিশন করা', textEn: 'Revise 20 entries from the Vocabulary, Idioms & Spelling vault' },
-    { id: 'g5', text: 'বর্ণনামূলক হাব থেকে ১টি প্রতিবেদন/সারাংশ/বঙ্গানুবাদ অনুশীলন করা', textEn: 'Practise 1 report, précis, or translation from the Descriptive Hub' }
-  ];
 
   const SYLLABUS_DATA = {
     'WB Gram Panchayat': {
@@ -356,6 +385,7 @@
     qbPerPage: 20,
     qbAnswered: {},
     qbChipsSig: '',
+    mockExamFilter: 'ALL',
     descTab: 'models',
     descCat: 'ALL',
     resFilter: 'ALL',
@@ -390,7 +420,8 @@
       completedNotes: [],
       syllabusDone: [],
       goalsDone: [],
-      mockHistory: []
+      mockHistory: [],
+      creatorProfile: Object.assign({}, DEFAULT_CREATOR_PROFILE)
     };
   }
 
@@ -409,7 +440,13 @@
       completedNotes: strArr(safe.completedNotes),
       syllabusDone: strArr(safe.syllabusDone),
       goalsDone: strArr(safe.goalsDone),
-      mockHistory: Array.isArray(safe.mockHistory) ? safe.mockHistory.slice(0, 200) : []
+      mockHistory: Array.isArray(safe.mockHistory) ? safe.mockHistory.slice(0, 200) : [],
+      creatorProfile: {
+        name: (safe.creatorProfile && typeof safe.creatorProfile.name === 'string' && safe.creatorProfile.name.trim()) ? safe.creatorProfile.name.trim().slice(0, 60) : DEFAULT_CREATOR_PROFILE.name,
+        tagline: (safe.creatorProfile && typeof safe.creatorProfile.tagline === 'string' && safe.creatorProfile.tagline.trim()) ? safe.creatorProfile.tagline.trim().slice(0, 90) : DEFAULT_CREATOR_PROFILE.tagline,
+        bio: (safe.creatorProfile && typeof safe.creatorProfile.bio === 'string' && safe.creatorProfile.bio.trim()) ? safe.creatorProfile.bio.trim().slice(0, 180) : DEFAULT_CREATOR_PROFILE.bio,
+        photoDataUrl: (safe.creatorProfile && typeof safe.creatorProfile.photoDataUrl === 'string' && safe.creatorProfile.photoDataUrl.startsWith('data:image/')) ? safe.creatorProfile.photoDataUrl : ''
+      }
     };
   }
 
@@ -529,7 +566,7 @@
     const drawerOpen = document.getElementById('leftDrawer')?.classList.contains('open');
     const cbtOpen = document.getElementById('cbtOverlay')?.classList.contains('active');
     const resOpen = document.getElementById('resultOverlay')?.classList.contains('active');
-    const modalOpen = document.getElementById('submitModal')?.classList.contains('open');
+    const modalOpen = document.getElementById('submitModal')?.classList.contains('open') || document.getElementById('profileModal')?.classList.contains('open');
     document.body.classList.toggle('overlay-open', !!(drawerOpen || cbtOpen || resOpen || modalOpen));
   }
 
@@ -754,7 +791,7 @@
       n._searchText = ((n.title || '') + ' ' + (n.subtitle || '') + ' ' + plain).toLowerCase();
       if ((n.examTags || []).includes('Panchayat')) DB.panchayatNotes.push(n);
     });
-    DB.panchayatMocks = DB.mocks.filter((m) => m.exam === 'Panchayat');
+    DB.panchayatMocks = DB.mocks.filter((m) => m.exam === 'Panchayat' || m.exam === 'Nirman Sahayak');
     DB.questions.forEach((q) => {
       DB.subjectCounts[q.subject] = (DB.subjectCounts[q.subject] || 0) + 1;
       q._searchText = ((q.qBn || '') + ' ' + (q.qEn || '') + ' ' + (q.topic || '') + ' ' + (q.expBn || '') + ' ' + (q.expEn || '')).toLowerCase();
@@ -814,6 +851,7 @@
       b.classList.toggle('active', act);
       b.setAttribute('aria-pressed', act ? 'true' : 'false');
     });
+    applyCreatorProfile();
     updateNetworkStatus();
   }
 
@@ -975,105 +1013,69 @@
     setTxt('kpiQs', totalQs);
     setTxt('kpiNotes', validDoneNotes + ' / ' + totalNotes);
     setTxt('kpiMocks', mocksTaken);
-    setTxt('kpiAccSub', (isEn ? 'Avg Accuracy: ' : 'গড় সঠিকতা: ') + avgAcc + '%');
-    setTxt('kpiVocab', totalVocab + DB.descriptive.length);
+    setTxt('kpiAccVal', avgAcc + '%');
     setTxt('wrongCountSpan', USER.wrongIds.length);
   }
 
-  // ===== Countdown to Next Sunday 8:00 PM IST =====
-  function updateCountdown(force) {
-    if (!force && (document.hidden || UI.view !== 'dashboard' || CBT)) return;
-    const now = new Date();
-    const target = new Date(now);
-    const day = now.getDay(); // 0 = Sun
-    let daysUntil = (7 - day) % 7;
-    target.setDate(now.getDate() + daysUntil);
-    target.setHours(20, 0, 0, 0);
-    if (target <= now) target.setDate(target.getDate() + 7);
-
-    const diff = Math.max(0, Math.floor((target - now) / 1000));
-    const d = Math.floor(diff / 86400);
-    const h = Math.floor((diff % 86400) / 3600);
-    const m = Math.floor((diff % 3600) / 60);
-    const s = diff % 60;
-    const pad = n => String(n).padStart(2, '0');
-    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = pad(v); };
-    set('cdD', d); set('cdH', h); set('cdM', m); set('cdS', s);
-  }
-
-  // ===== 1. DASHBOARD RENDERER =====
+  // ===== 1. CLEAN PERSONAL DASHBOARD (v10.0 — 8-Exam Balanced Hub) =====
   function renderDashboard() {
     updateGlobalStats();
+    applyCreatorProfile();
 
-    // Quick-Launch Full Mocks
-    const qmHost = document.getElementById('dashQuickMocks');
-    qmHost.innerHTML = !DB.mocks.length
-      ? '<div class="card" style="grid-column:1/-1;border-left:4px solid var(--warn);"><strong>⚠️ ডেটা ফাইল (<code>packs_bundle.js</code>) পাওয়া যায়নি!</strong><div style="font-size:0.86rem;color:var(--muted);margin-top:6px;">GitHub-এ <code>index.html</code>-এর সাথে <code>packs_bundle.js</code> ফাইলটিও আপলোড করো এবং পেজ রিলোড দাও।</div></div>'
-      : (function () {
-          const featured = [];
-          const pMocks = DB.panchayatMocks;
-          if (pMocks.length) featured.push(pMocks[0]);
-          if (pMocks.length > 1) featured.push(pMocks[pMocks.length - 1]);
-          DB.mocks.filter(x => x.exam !== 'Panchayat').slice(0, 2).forEach(x => featured.push(x));
-          const list = featured.length ? featured : DB.mocks.slice(0, 4);
-          return list.map(m => `
-            <div style="border:1px solid var(--border);border-radius:12px;padding:13px;background:var(--surface-2);display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
-              <div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-                  <span class="badge badge-blue">${esc(m.exam)}</span>
-                  <span class="badge badge-green">${m.totalQuestions} Q · ${m.durationMin} min</span>
-                </div>
-                <div style="font-weight:700;font-size:0.92rem;">${esc(m.title)}</div>
-              </div>
-              <button type="button" class="btn btn-primary btn-sm" data-start-mock="${esc(m.id)}">${esc(t('dynStartCbt'))}</button>
-            </div>
-          `).join('');
-        })();
-
-    // Daily PYQ Widget
-    renderDailyQuestion();
-
-    // Daily Goals Checklist + SVG Ring
-    const doneCnt = USER.goalsDone.filter(id => DEFAULT_GOALS.some(g => g.id === id)).length;
-    const pct = Math.round((doneCnt / DEFAULT_GOALS.length) * 100);
-    const ring = document.getElementById('goalRing');
-    const rText = document.getElementById('goalRingText');
-    const gBadge = document.getElementById('goalPctBadge');
-    if (ring) ring.setAttribute('stroke-dashoffset', String(201 - (201 * pct / 100)));
-    if (rText) rText.textContent = pct + '%';
-    if (gBadge) gBadge.textContent = doneCnt + '/' + DEFAULT_GOALS.length;
-
-    document.getElementById('dailyGoalsList').innerHTML = DEFAULT_GOALS.map(g => {
-      const checked = USER.goalsDone.includes(g.id);
-      return `<label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;font-size:0.86rem;${checked ? 'text-decoration:line-through;opacity:0.72;' : ''}">
-        <input type="checkbox" data-goal-id="${g.id}" ${checked ? 'checked' : ''} style="margin-top:3px;" />
-        <span>${esc(UI.lang === 'en' ? (g.textEn || g.text) : g.text)}</span>
-      </label>`;
-    }).join('');
-
-    // Packs Status
-    document.getElementById('dashPacksStatus').innerHTML = DB.packs.map((p, i) => `
-      <div style="padding:8px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div><strong>প্যাক ${i + 1}:</strong> ${esc(p.exam)}</div>
-        <span class="badge badge-green">${p.questionsCount} Q · ${p.notesCount} নোটস</span>
-      </div>
-    `).join('');
-
-    // Recent Mocks
-    const rmHost = document.getElementById('dashRecentMocks');
-    if (!USER.mockHistory.length) {
-      rmHost.innerHTML = 'এখনও কোনো মক টেস্ট দেওয়া হয়নি। ওপর থেকে একটি ফুল মক টেস্ট শুরু করো!';
+    const isEn = UI.lang === 'en';
+    const examGrid = document.getElementById('dashExamGrid');
+    if (!DB.mocks.length) {
+      examGrid.innerHTML = '<div class="card" style="grid-column:1/-1;border-left:4px solid var(--warn);"><strong>⚠️ ডেটা ফাইল (<code>packs_bundle.js</code>) পাওয়া যায়নি!</strong><div style="font-size:0.86rem;color:var(--muted);margin-top:6px;">GitHub-এ <code>index.html</code>-এর সাথে <code>packs_bundle.js</code> ফাইলটিও আপলোড করো এবং পেজ রিলোড দাও।</div></div>';
     } else {
-      rmHost.innerHTML = USER.mockHistory.slice(0, 5).map((h, idx) => `
-        <div style="padding:9px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      const hubs = [
+        { icon: '🏛️', badge: '১৫টি মক · ৮৫×৯০', badgeEn: '15 Mocks · 85Q', name: 'গ্রাম পঞ্চায়েত (WBPRMS)', nameEn: 'Gram Panchayat (WBPRMS)', meta: 'EA, Secretary, Sahayak, Accounts · -0.25 নেগেটিভ', metaEn: 'EA, Secretary, Sahayak & Accounts · -0.25 neg', act: 'data-goto="panchayat"', btn: t('btnOpenHub') },
+        { icon: '🏗️', badge: 'সিভিল ৬৫+২০', badgeEn: 'Civil 65+20', name: 'নির্মাণ সহায়ক টেকনিক্যাল', nameEn: 'Nirman Sahayak Tech', meta: 'IS 456, IS 1200, সার্ভেয়িং, সয়েল ও হাইওয়ে মক', metaEn: 'IS 456, IS 1200, Survey, Soil & Highway 85Q mock', act: 'data-start-mock="p14_mock_nirman_01"', btn: t('btnStartNow') },
+        { icon: '🎓', badge: '১০০ নম্বর · -0.33', badgeEn: '100Q · -0.33', name: 'WBCS Prelims মক', nameEn: 'WBCS Prelims Mock', meta: 'ইতিহাস, ভূগোল, সংবিধান, অর্থনীতি, বিজ্ঞান ও GI', metaEn: 'History, Geo, Polity, Economy, Science & GI', act: 'data-start-mock="p13_mock_wbcs_01"', btn: t('btnStartNow') },
+        { icon: '📝', badge: '১০০ মক + বর্ণনামূলক', badgeEn: '100Q + Part-II', name: 'WBPSC Clerkship', nameEn: 'WBPSC Clerkship', meta: 'পার্ট-১ ১০০ CBT মক + পার্ট-২ ১২টি মডেল উত্তর', metaEn: 'Part-I 100Q CBT Mock + 12 Descriptive Models', act: 'data-start-mock="p4_mock_01"', btn: t('btnStartNow') },
+        { icon: '🎒', badge: '১০০ নম্বর · ০ নেগেটিভ', badgeEn: '100Q · 0 Neg', name: 'Primary TET / CTET / SI', nameEn: 'Primary TET / CTET / SI', meta: 'CDP ৩০, বাংলা ২০, ইংরেজি ১৫, গণিত ২০ ও EVS ১৫', metaEn: 'CDP 30, Ben 20, Eng 15, Math 20 & EVS 15', act: 'data-start-mock="p12_mock_tet_01"', btn: t('btnStartNow') },
+        { icon: '👮', badge: '১০০ নম্বর · -0.25', badgeEn: '100Q · -0.25', name: 'WBP ও Kolkata Police', nameEn: 'WBP & Kolkata Police', meta: 'GS, পাটিগণিত, রিজনিং ও নতুন আইন (BNS/BNSS/BSA)', metaEn: 'GS, Math, Reasoning & BNS/BNSS/BSA laws', act: 'data-start-mock="p5_mock_01"', btn: t('btnStartNow') },
+        { icon: '🧠', badge: '৬০ নম্বর স্পেশাল', badgeEn: '60Q Special', name: 'রিজনিং, সাম্প্রতিক ও কম্পিউটার', nameEn: 'GI, Current & Computer', meta: 'GI ২৫ + মাইলফলক ২০ (২০২৩–২৫) + Acc/Excel ১৫', metaEn: 'GI 25 + Milestones 20 + Acc/Excel 15', act: 'data-start-mock="p14_mock_reas_ca_01"', btn: t('btnStartNow') },
+        { icon: '✍️', badge: '৫০০ ভোকাব + ১২ মডেল', badgeEn: '500 Vocab + 12', name: 'ভাষা, বর্ণনামূলক ও ভোকাব', nameEn: 'Language, Writing & Vocab', meta: 'বাগধারা, বানান, এক কথায় প্রকাশ, প্রতিবেদন ও সারাংশ', metaEn: 'Idioms, Spellings, Reports, Précis & Translation', act: 'data-goto="descriptive"', btn: t('btnOpenHub') }
+      ];
+      examGrid.innerHTML = hubs.map(h => `
+        <div class="exam-card">
           <div>
-            <div style="font-weight:700;color:var(--text);font-size:0.86rem;">${esc(h.title)}</div>
-            <div style="font-size:0.76rem;color:var(--muted);">${esc(h.date)} · স্কোর: <strong>${h.score}/${h.total}</strong> · সঠিকতা ${h.accuracy}%</div>
+            <div class="exam-card-top">
+              <span class="exam-ico">${h.icon}</span>
+              <span class="badge badge-blue">${esc(isEn ? h.badgeEn : h.badge)}</span>
+            </div>
+            <div class="exam-name">${esc(isEn ? h.nameEn : h.name)}</div>
+            <div class="exam-meta">${esc(isEn ? h.metaEn : h.meta)}</div>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" data-open-history="${idx}">দেখো</button>
+          <button type="button" class="btn btn-primary btn-sm" ${h.act}>${esc(h.btn)}</button>
         </div>
       `).join('');
     }
+
+    const lastNoteId = UI.activeNoteId && DB.noteMap.has(UI.activeNoteId) ? UI.activeNoteId : (DB.notes[0] && DB.notes[0].id);
+    document.getElementById('dashActionChips').innerHTML = `
+      <button type="button" class="qa-btn" id="dashWrongBtn"><span>${isEn ? '🔁 Retest Wrong Qs' : '🔁 ভুল প্রশ্ন রি-টেস্ট'}</span><span class="badge badge-danger">${USER.wrongIds.length}</span></button>
+      <button type="button" class="qa-btn" id="dashBmBtn"><span>${isEn ? '★ Bookmarked Qs' : '★ বুকমার্ক প্রশ্ন'}</span><span class="badge badge-purple">${USER.bookmarks.length}</span></button>
+      <button type="button" class="qa-btn" ${lastNoteId ? `data-open-note="${esc(lastNoteId)}"` : 'data-goto="notes"'}><span>${isEn ? '📖 Read Last Chapter' : '📖 পড়া চালিয়ে যাও'}</span><span class="badge badge-green">${DB.notes.length} Ch</span></button>
+      <button type="button" class="qa-btn" data-goto="qbank"><span>${isEn ? '🔍 Search Q-Bank' : '🔍 প্রশ্নব্যাংক খুঁজুন'}</span><span class="badge badge-blue">${DB.questions.length}</span></button>
+    `;
+
+    const rmHost = document.getElementById('dashRecentMocks');
+    if (!USER.mockHistory.length) {
+      rmHost.innerHTML = `<div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--border);">${isEn ? 'No mock tests taken yet. Pick any exam card above to begin!' : 'এখনও কোনো মক টেস্ট দাওনি। ওপর থেকে যেকোনো একটি পরীক্ষা বেছে শুরু করো!'}</div>`;
+    } else {
+      rmHost.innerHTML = USER.mockHistory.slice(0, 4).map((h, idx) => `
+        <div style="padding:9px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="min-width:0;">
+            <div style="font-weight:700;color:var(--text);font-size:0.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(h.title)}</div>
+            <div style="font-size:0.76rem;color:var(--muted);">${esc(h.date)} · <strong>${h.score}/${h.total}</strong> · ${h.accuracy}%</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-open-history="${idx}">${isEn ? 'View' : 'দেখো'}</button>
+        </div>
+      `).join('');
+    }
+
+    renderDailyQuestion();
   }
 
   function renderDailyQuestion() {
@@ -1138,7 +1140,7 @@
     const drills = [
       { title: 'পঞ্চায়েত আইন ও অর্থনীতি', subj: 'Panchayat', icon: '🏛️', desc: '৭৩তম সংশোধনী, ১৯৭৩ আইন, GPMS, প্রকল্প' },
       { title: 'নির্মাণ সহায়ক (Civil Engg)', subj: 'Civil Engineering', icon: '🏗️', desc: 'কনক্রিট, সার্ভেয়িং, হাইওয়ে ও IS 10500' },
-      { title: 'অ্যাকাউন্টস ও ইন্টারভিউ', subj: 'Accounting,Interview', icon: '📒', desc: 'ডাবল এন্ট্রি, BRS, GST TDS ও DLSC' },
+      { title: 'অ্যাকাউন্টস ও ইন্টারভিউ', subj: 'Account,Interview', icon: '📒', desc: 'ডাবল এন্ট্রি, BRS, GST TDS ও DLSC' },
       { title: 'পঞ্চায়েত বাংলা ব্যাকরণ', subj: 'Bengali', icon: '✍️', desc: 'সন্ধি, সমাস, কারক, বানান ও বাগধারা' },
       { title: 'পঞ্চায়েত ইংরেজি মাস্টারি', subj: 'English', icon: '🔤', desc: 'Passage, Error, Voice, Narration, Vocab' },
       { title: 'পঞ্চায়েত পাটিগণিত স্পেশাল', subj: 'Arithmetic', icon: '🧮', desc: 'যাচাইকৃত অঙ্ক ও শর্টকাট সমাধান' },
@@ -1177,29 +1179,45 @@
 
   // ===== 3. MOCKS HUB =====
   function renderMocksHub() {
-    document.getElementById('allMocksGrid').innerHTML = DB.mocks.map(m => `
+    const isEn = UI.lang === 'en';
+    const examList = ['ALL', ...Array.from(new Set(DB.mocks.map(m => m.exam)))];
+    if (!examList.includes(UI.mockExamFilter)) UI.mockExamFilter = 'ALL';
+    const chipsEl = document.getElementById('mockExamChips');
+    if (chipsEl) {
+      chipsEl.innerHTML = examList.map(ex => {
+        const cnt = ex === 'ALL' ? DB.mocks.length : DB.mocks.filter(m => m.exam === ex).length;
+        const lbl = ex === 'ALL' ? (isEn ? `All Mocks (${cnt})` : `সকল মক (${cnt})`) : `${ex} (${cnt})`;
+        return `<button type="button" class="chip ${UI.mockExamFilter === ex ? 'active' : ''}" data-mock-exam="${esc(ex)}">${esc(lbl)}</button>`;
+      }).join('');
+    }
+    const visibleMocks = UI.mockExamFilter === 'ALL' ? DB.mocks : DB.mocks.filter(m => m.exam === UI.mockExamFilter);
+    document.getElementById('allMocksGrid').innerHTML = visibleMocks.map(m => {
+      const negLabel = m.negativeMarking > 0
+        ? (isEn ? `-${m.negativeMarking} Neg` : `-${m.negativeMarking} নেগেটিভ`)
+        : (isEn ? 'No Negative (0)' : 'নেগেটিভ নেই (0)');
+      const negCls = m.negativeMarking > 0 ? 'badge-warn' : 'badge-green';
+      return `
       <div class="card" style="background:var(--surface-2);display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
         <div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
             <span class="badge badge-blue">${esc(m.exam)}</span>
-            <span class="badge badge-green">${m.totalQuestions} প্রশ্ন · ${m.durationMin} মি.</span>
-            <span class="badge badge-warn">-${m.negativeMarking} নেগেটিভ</span>
+            <span class="badge badge-green">${m.totalQuestions} ${isEn ? 'Qs' : 'প্রশ্ন'} · ${m.durationMin} ${isEn ? 'min' : 'মি.'}</span>
+            <span class="badge ${negCls}">${esc(negLabel)}</span>
           </div>
           <div style="font-weight:800;font-size:0.97rem;margin-bottom:6px;">${esc(m.title)}</div>
           <div style="font-size:0.81rem;color:var(--muted);">
             ${(m.sections || []).map(s => `${s.name}: ${s.count}`).join(' | ')}
           </div>
         </div>
-        <button type="button" class="btn btn-primary" data-start-mock="${esc(m.id)}">▶️ মক টেস্ট শুরু করো</button>
-      </div>
-    `).join('');
+        <button type="button" class="btn btn-primary" data-start-mock="${esc(m.id)}">${esc(t('dynStartFullMock'))}</button>
+      </div>`;
+    }).join('');
 
-    // Populate custom builder subjects safely (prevents stale empty value after custom pack removal)
     const cbSubj = document.getElementById('cbSubject');
     const prevVal = cbSubj.value;
-    cbSubj.innerHTML = `<option value="ALL">সব বিষয় (মোট ${DB.questions.length} প্রশ্ন)</option>` +
+    cbSubj.innerHTML = `<option value="ALL">${isEn ? 'All Subjects' : 'সব বিষয়'} (${DB.questions.length} ${isEn ? 'Qs' : 'প্রশ্ন'})</option>` +
       DB.sortedSubjects.map(([s, c]) =>
-        `<option value="${esc(s)}">${esc(s)} (${c} প্রশ্ন)</option>`
+        `<option value="${esc(s)}">${esc(s)} (${c} ${isEn ? 'Qs' : 'প্রশ্ন'})</option>`
       ).join('');
     cbSubj.value = (prevVal && (prevVal === 'ALL' || DB.subjectCounts[prevVal])) ? prevVal : 'ALL';
 
@@ -1207,19 +1225,20 @@
       .map(([s, c]) => `
         <div class="card" style="background:var(--surface-2);display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
           <div>
-            <span class="badge badge-purple">${c} যাচাইকৃত প্রশ্ন</span>
+            <span class="badge badge-purple">${c} ${isEn ? 'Verified Qs' : 'যাচাইকৃত প্রশ্ন'}</span>
             <div style="font-weight:800;margin-top:6px;">${esc(s)}</div>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" data-start-subj-mock="${esc(s)}">▶️ ${Math.min(25, c)} প্রশ্নের মক দাও</button>
+          <button type="button" class="btn btn-outline btn-sm" data-start-subj-mock="${esc(s)}">▶️ ${Math.min(25, c)} ${isEn ? 'Q Mini-Mock' : 'প্রশ্নের মক দাও'}</button>
         </div>
       `).join('');
   }
 
   // ===== 4. FULL NOTES VAULT (21 CHAPTERS) =====
   function renderNotesView() {
-    const exams = ['ALL', 'Panchayat', 'WBCS', 'Clerkship', 'TET', 'School SI', 'WBP', 'Nirman Sahayak'];
+    const exams = ['ALL', 'Panchayat', 'Nirman Sahayak', 'WBCS', 'Clerkship', 'TET', 'CTET', 'School SI', 'WBP', 'Misc'];
+    const isEn = UI.lang === 'en';
     document.getElementById('noteExamChips').innerHTML = exams.map(ex =>
-      `<button type="button" class="chip ${UI.noteExamFilter === ex ? 'active' : ''}" data-note-exam="${esc(ex)}">${ex === 'ALL' ? 'সকল পরীক্ষা' : esc(ex)}</button>`
+      `<button type="button" class="chip ${UI.noteExamFilter === ex ? 'active' : ''}" data-note-exam="${esc(ex)}">${ex === 'ALL' ? (isEn ? 'All Exams' : 'সকল পরীক্ষা') : esc(ex)}</button>`
     ).join('');
 
     const term = UI.noteSearch.trim().toLowerCase();
@@ -1270,30 +1289,32 @@
     tocHost.innerHTML = html;
 
     const curNote = filtered.find(n => n.id === UI.activeNoteId) || filtered[0];
-    renderActiveNote(curNote);
+    renderActiveNote(curNote, filtered);
   }
 
-  function renderActiveNote(note) {
+  function renderActiveNote(note, navList) {
+    const isEn = UI.lang === 'en';
     const host = document.getElementById('noteReaderHost');
     if (!note) {
-      host.innerHTML = '<div style="color:var(--muted);">বামদিক থেকে যেকোনো একটি অধ্যায় নির্বাচন করো।</div>';
+      host.innerHTML = `<div style="color:var(--muted);">${isEn ? 'Select any chapter from the list to start reading.' : 'তালিকা থেকে যেকোনো একটি অধ্যায় নির্বাচন করো।'}</div>`;
       return;
     }
     UI.activeNoteId = note.id;
-    const idx = DB.notes.findIndex(n => n.id === note.id);
-    const prevNote = idx > 0 ? DB.notes[idx - 1] : null;
-    const nextNote = idx < DB.notes.length - 1 ? DB.notes[idx + 1] : null;
+    const list = (Array.isArray(navList) && navList.length) ? navList : DB.notes;
+    const idx = list.findIndex(n => n.id === note.id);
+    const prevNote = idx > 0 ? list[idx - 1] : null;
+    const nextNote = (idx >= 0 && idx < list.length - 1) ? list[idx + 1] : null;
     const isDone = USER.completedNotes.includes(note.id);
     const keys = ['A', 'B', 'C', 'D'];
 
     const miniQuizHtml = (note.miniQuiz && note.miniQuiz.length) ? `
       <div style="margin-top:28px;padding-top:18px;border-top:2px solid var(--border);" class="no-print">
-        <h2 style="margin:0 0 12px;color:var(--accent);">✅ অধ্যায়-ভিত্তিক সেল্ফ-চেক কুইজ (${note.miniQuiz.length}টি কঠিন প্রশ্ন)</h2>
+        <h2 style="margin:0 0 12px;color:var(--accent);">${isEn ? `✅ Chapter Self-Check Quiz (${note.miniQuiz.length} Questions)` : `✅ অধ্যায়-ভিত্তিক সেল্ফ-চেক কুইজ (${note.miniQuiz.length}টি প্রশ্ন)`}</h2>
         ${note.miniQuiz.map((mq, qi) => {
           const chosen = UI.qbAnswered[mq.id];
           return `<div class="q-card" id="mq-card-${esc(mq.id)}">
             <div class="q-meta">
-              <span class="badge badge-purple">প্রশ্ন ${qi + 1} · ${esc(mq.topic || '')}</span>
+              <span class="badge badge-purple">${isEn ? 'Q' : 'প্রশ্ন'} ${qi + 1} · ${esc(mq.topic || '')}</span>
               <span class="badge badge-warn">${esc(mq.difficulty || 'Hard')}</span>
             </div>
             ${getQTitleHtml(mq)}
@@ -1364,11 +1385,11 @@
   function renderQBankView() {
     document.getElementById('qbTotalBadge').textContent = DB.questions.length;
     const chipsHost = document.getElementById('qbSubjectChips');
-    const chipsSig = DB.questions.length + ':' + DB.sortedSubjects.length;
+    const chipsSig = DB.questions.length + ':' + DB.sortedSubjects.length + ':' + UI.lang;
     if (UI.qbChipsSig !== chipsSig) {
       UI.qbChipsSig = chipsSig;
       chipsHost.innerHTML =
-        `<button type="button" class="chip" data-qb-subj="ALL">সকল বিষয় (${DB.questions.length})</button>` +
+        `<button type="button" class="chip" data-qb-subj="ALL">${UI.lang === 'en' ? 'All Subjects' : 'সকল বিষয়'} (${DB.questions.length})</button>` +
         DB.sortedSubjects.map(([s, c]) =>
           `<button type="button" class="chip" data-qb-subj="${esc(s)}">${esc(s)} (${c})</button>`
         ).join('');
@@ -1457,10 +1478,10 @@
             <span class="badge badge-green">${esc(d.wordCount || '')}</span>
             <h3 style="margin:6px 0 0;font-size:1.06rem;">${esc(d.title)}</h3>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" data-copy-desc="${esc(d.id)}">📋 কপি করো</button>
+          <button type="button" class="btn btn-outline btn-sm" data-copy-desc="${esc(d.id)}">${UI.lang === 'en' ? '📋 Copy' : '📋 কপি করো'}</button>
         </div>
         <div style="background:var(--surface-2);padding:11px 13px;border-radius:9px;border-left:4px solid var(--warn);font-size:0.9rem;margin-bottom:12px;white-space:pre-line;">
-          <strong>প্রশ্ন / নির্দেশনা:</strong> ${esc(d.prompt)}
+          <strong>${UI.lang === 'en' ? 'Prompt / Question:' : 'প্রশ্ন / নির্দেশনা:'}</strong> ${esc(d.prompt)}
         </div>
         <div style="white-space:pre-line;font-size:0.94rem;line-height:1.72;">${getCachedSafeHtml('desc:' + d.id, d.modelAnswer)}</div>
       </div>
@@ -1585,10 +1606,10 @@
     const bestScore = totalMocks ? Math.max(...USER.mockHistory.map(h => h.pct || 0)) : 0;
     document.getElementById('progSummaryBox').innerHTML = `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div class="kpi-card"><div class="kpi-val">${totalMocks}</div><div class="kpi-lbl">মোট মক টেস্ট</div></div>
-        <div class="kpi-card"><div class="kpi-val">${bestScore}%</div><div class="kpi-lbl">সর্বোচ্চ স্কোর (%)</div></div>
-        <div class="kpi-card"><div class="kpi-val">${USER.bookmarks.length}</div><div class="kpi-lbl">বুকমার্ক প্রশ্ন</div></div>
-        <div class="kpi-card"><div class="kpi-val" style="color:var(--danger);">${USER.wrongIds.length}</div><div class="kpi-lbl">ভুল প্রশ্ন (রি-টেস্ট)</div></div>
+        <div class="kpi-card"><div class="kpi-val">${totalMocks}</div><div class="kpi-lbl">${UI.lang === 'en' ? 'Total Mocks' : 'মোট মক টেস্ট'}</div></div>
+        <div class="kpi-card"><div class="kpi-val">${bestScore}%</div><div class="kpi-lbl">${UI.lang === 'en' ? 'Best Score (%)' : 'সর্বোচ্চ স্কোর (%)'}</div></div>
+        <div class="kpi-card"><div class="kpi-val">${USER.bookmarks.length}</div><div class="kpi-lbl">${UI.lang === 'en' ? 'Bookmarked Qs' : 'বুকমার্ক প্রশ্ন'}</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--danger);">${USER.wrongIds.length}</div><div class="kpi-lbl">${UI.lang === 'en' ? 'Wrong Qs (Retest)' : 'ভুল প্রশ্ন (রি-টেস্ট)'}</div></div>
       </div>
     `;
 
@@ -1697,7 +1718,7 @@
     };
 
     document.getElementById('cbtTitle').textContent = CBT.title;
-    document.getElementById('cbtSubInfo').textContent = UI.lang === 'en' ? `Total: ${CBT.questions.length} Qs · Negative: -${CBT.neg}` : `মোট প্রশ্ন: ${CBT.questions.length} · নেগেটিভ: -${CBT.neg}`;
+    document.getElementById('cbtSubInfo').textContent = UI.lang === 'en' ? `Total: ${CBT.questions.length} Qs · ${CBT.neg > 0 ? 'Negative: -' + CBT.neg : 'No Negative'}` : `মোট প্রশ্ন: ${CBT.questions.length} · ${CBT.neg > 0 ? 'নেগেটিভ: -' + CBT.neg : 'নেগেটিভ নেই'}`;
     document.getElementById('cbtOverlay').classList.add('active');
     syncBodyOverlayLock();
     CBT._lastCur = -1;
@@ -1819,7 +1840,7 @@
 
     // Question body
     const chosen = CBT.answers[q.id];
-    document.getElementById('cbtSubInfo').textContent = isEn ? `Q ${CBT.cur + 1}/${CBT.questions.length} · Negative: -${CBT.neg}` : `প্রশ্ন ${CBT.cur + 1}/${CBT.questions.length} · নেগেটিভ: -${CBT.neg}`;
+    document.getElementById('cbtSubInfo').textContent = isEn ? `Q ${CBT.cur + 1}/${CBT.questions.length} · ${CBT.neg > 0 ? 'Negative: -' + CBT.neg : 'No Negative'}` : `প্রশ্ন ${CBT.cur + 1}/${CBT.questions.length} · ${CBT.neg > 0 ? 'নেগেটিভ: -' + CBT.neg : 'নেগেটিভ নেই'}`;
     const cbtMainEl = document.getElementById('cbtMainArea');
     const questionChanged = CBT._lastCur !== CBT.cur;
     CBT._lastCur = CBT.cur;
@@ -1832,7 +1853,7 @@
           <span class="badge badge-purple">${esc(q.topic || '')}</span>
           ${isMarked ? `<span class="badge badge-warn">${isEn ? '🔖 Marked for Review' : '🔖 রিভিউ মার্ক'}</span>` : ''}
         </div>
-        <span style="font-size:0.8rem;color:var(--muted);">+1 / -${CBT.neg}</span>
+        <span style="font-size:0.8rem;color:var(--muted);">+1 / ${CBT.neg > 0 ? '-' + CBT.neg : '0'}</span>
       </div>
       ${q.passage ? `<div class="q-passage">${esc(q.passage)}</div>` : ''}
       ${getQTitleHtml(q)}
@@ -2078,6 +2099,7 @@
         closeDrawer();
         closeCBTPalette();
         closeMobileToc();
+        closeProfileModal();
         document.getElementById('submitModal').classList.remove('open');
       syncBodyOverlayLock();
         const ro = document.getElementById('resultOverlay');
@@ -2284,7 +2306,7 @@
     });
 
     document.getElementById('exportProgressBtn').addEventListener('click', () => {
-      const payload = Object.assign({ exportedAt: new Date().toISOString(), appVersion: '9.5.0' }, USER);
+      const payload = Object.assign({ exportedAt: new Date().toISOString(), appVersion: '10.0.2' }, USER);
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2320,6 +2342,7 @@
           UI.noteFontPx = USER.noteFontPx || 16;
           applyTheme();
           applyUILanguage();
+          applyCreatorProfile();
           saveUserState();
           renderPacksView();
           toast('✅ প্রোগ্রেস ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
@@ -2332,18 +2355,18 @@
     });
 
     document.getElementById('clearCustomPacksBtn').addEventListener('click', () => {
-      if (!confirm('তুমি কি তোমার আলাদাভাবে আপলোড করা সমস্ত কাস্টম JSON প্যাক মুছে ফেলতে চাও? (মূল ১১টি প্যাক অক্ষত থাকবে)')) return;
+      if (!confirm('তুমি কি তোমার আলাদাভাবে আপলোড করা সমস্ত কাস্টম JSON প্যাক মুছে ফেলতে চাও? (মূল ১৪টি প্যাক অক্ষত থাকবে)')) return;
       localStorage.removeItem(CUSTOM_PACKS_KEY);
       loadAllPacks().then(() => {
         updateGlobalStats();
         renderPacksView();
-        toast('🧹 কাস্টম প্যাক মুছে ফেলা হয়েছে। মূল ১১টি প্যাক সক্রিয় আছে।');
+        toast('🧹 কাস্টম প্যাক মুছে ফেলা হয়েছে। মূল ১৪টি প্যাক সক্রিয় আছে।');
       });
     });
 
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
       if (!confirm('তোমার সমস্ত মক হিস্ট্রি, বুকমার্ক ও সিলেবাস প্রোগ্রেস রিসেট করতে চাও?')) return;
-      USER = Object.assign(defaultUserState(), { theme: USER.theme, lang: USER.lang });
+      USER = Object.assign(defaultUserState(), { theme: USER.theme, lang: USER.lang, noteFontPx: USER.noteFontPx, creatorProfile: USER.creatorProfile || Object.assign({}, DEFAULT_CREATOR_PROFILE) });
       UI.qbAnswered = {};
       UI.dailyAnswers = {};
       clearCBTSession();
@@ -2385,6 +2408,16 @@
     });
     document.getElementById('modalCancelBtn').addEventListener('click', () => {
       document.getElementById('submitModal').classList.remove('open');
+      syncBodyOverlayLock();
+    });
+    document.getElementById('submitModal').addEventListener('click', (e) => {
+      if (e.target.id === 'submitModal') {
+        document.getElementById('submitModal').classList.remove('open');
+        syncBodyOverlayLock();
+      }
+    });
+    document.getElementById('profileModal').addEventListener('click', (e) => {
+      if (e.target.id === 'profileModal') closeProfileModal();
     });
     document.getElementById('modalConfirmBtn').addEventListener('click', submitCBTExam);
 
@@ -2414,6 +2447,19 @@
 
     // Global Document Click Delegation
     document.addEventListener('click', (e) => {
+      if (e.target.closest('#dashWrongBtn')) {
+        const pool = USER.wrongIds.map(id => DB.qMap.get(id)).filter(Boolean);
+        if (!pool.length) { toast(UI.lang === 'en' ? 'Great! No wrong questions saved.' : 'দারুণ! কোনো ভুল প্রশ্ন জমে নেই।'); return; }
+        launchCBT({ id: 'retest_wrong_' + Date.now(), title: (UI.lang === 'en' ? 'Wrong Q Retest' : 'ভুল প্রশ্ন রি-টেস্ট') + ` (${pool.length})`, durationMin: Math.max(10, pool.length), neg: 0.25, questions: pool });
+        return;
+      }
+      if (e.target.closest('#dashBmBtn')) {
+        UI.qbMode = 'BOOKMARK'; UI.qbSubject = 'ALL'; UI.qbPage = 1;
+        const qm = document.getElementById('qbMode'); if (qm) qm.value = 'BOOKMARK';
+        switchView('qbank');
+        return;
+      }
+
       const gotoBtn = e.target.closest('[data-goto]');
       if (gotoBtn) { switchView(gotoBtn.dataset.goto); return; }
 
@@ -2464,6 +2510,9 @@
         else window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
+
+      const mockEx = e.target.closest('[data-mock-exam]');
+      if (mockEx) { UI.mockExamFilter = mockEx.dataset.mockExam; renderMocksHub(); return; }
 
       const noteEx = e.target.closest('[data-note-exam]');
       if (noteEx) { UI.noteExamFilter = noteEx.dataset.noteExam; renderNotesView(); if (window.innerWidth <= 1024) openMobileToc(); return; }
@@ -2631,15 +2680,73 @@
       }
     });
 
-    // Checkbox delegation (Goals & Syllabus)
-    document.addEventListener('change', (e) => {
-      if (e.target.dataset.goalId) {
-        const gid = e.target.dataset.goalId;
-        if (e.target.checked) { if (!USER.goalsDone.includes(gid)) USER.goalsDone.push(gid); }
-        else USER.goalsDone = USER.goalsDone.filter(x => x !== gid);
+    // Creator Profile Modal Controls
+    ['heroEditProfileBtn', 'drawerEditProfileBtn', 'packsEditProfileBtn'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', () => { closeDrawer(); openProfileModal(); });
+    });
+    ['profileCloseBtn', 'profileCancelBtn'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', closeProfileModal);
+    });
+    const profPhotoInput = document.getElementById('profilePhotoInput');
+    if (profPhotoInput) {
+      profPhotoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) { toast('⚠️ ৫ MB-এর ছোট ছবি নির্বাচন করুন।'); e.target.value = ''; return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = 240; c.height = 240;
+            const ctx = c.getContext('2d');
+            const side = Math.min(img.width, img.height);
+            const sx = (img.width - side) / 2;
+            const sy = (img.height - side) / 2;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 240, 240);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, 240, 240);
+            _pendingPhotoDataUrl = c.toDataURL('image/jpeg', 0.86);
+            document.getElementById('profilePreviewImg').src = _pendingPhotoDataUrl;
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+    }
+    const profPhotoReset = document.getElementById('profilePhotoResetBtn');
+    if (profPhotoReset) {
+      profPhotoReset.addEventListener('click', () => {
+        _pendingPhotoDataUrl = '';
+        document.getElementById('profilePreviewImg').src = DEFAULT_CREATOR_PHOTO;
+      });
+    }
+    const profSave = document.getElementById('profileSaveBtn');
+    if (profSave) {
+      profSave.addEventListener('click', () => {
+        const name = document.getElementById('profNameInput').value.trim() || DEFAULT_CREATOR_PROFILE.name;
+        const tagline = document.getElementById('profTaglineInput').value.trim() || DEFAULT_CREATOR_PROFILE.tagline;
+        const bio = document.getElementById('profBioInput').value.trim() || DEFAULT_CREATOR_PROFILE.bio;
+        const curPhoto = (USER.creatorProfile && USER.creatorProfile.photoDataUrl) || '';
+        USER.creatorProfile = {
+          name: name.slice(0, 60),
+          tagline: tagline.slice(0, 90),
+          bio: bio.slice(0, 180),
+          photoDataUrl: _pendingPhotoDataUrl !== null ? _pendingPhotoDataUrl : curPhoto
+        };
         saveUserState();
-        renderDashboard();
-      } else if (e.target.dataset.sylKey) {
+        applyCreatorProfile();
+        closeProfileModal();
+        toast('✅ প্রোফাইল ও ব্র্যান্ডিং সেভ হয়েছে!');
+      });
+    }
+
+    // Checkbox delegation (Syllabus)
+    document.addEventListener('change', (e) => {
+      if (e.target.dataset.sylKey) {
         const sk = e.target.dataset.sylKey;
         if (e.target.checked) { if (!USER.syllabusDone.includes(sk)) USER.syllabusDone.push(sk); }
         else USER.syllabusDone = USER.syllabusDone.filter(x => x !== sk);
@@ -2653,6 +2760,49 @@
     document.documentElement.setAttribute('data-theme', USER.theme || 'light');
     const btn = document.getElementById('themeBtn');
     if (btn) btn.textContent = USER.theme === 'dark' ? '☀️' : '🌙';
+  }
+
+  let _pendingPhotoDataUrl = null;
+  function getCreatorPhotoSrc() {
+    const p = USER.creatorProfile && USER.creatorProfile.photoDataUrl;
+    return (p && p.startsWith('data:image/')) ? p : DEFAULT_CREATOR_PHOTO;
+  }
+
+  function applyCreatorProfile() {
+    const prof = USER.creatorProfile || DEFAULT_CREATOR_PROFILE;
+    const isEn = UI.lang === 'en';
+    const isDefName = !prof.name || prof.name === DEFAULT_CREATOR_PROFILE.name;
+    const isDefTag = !prof.tagline || prof.tagline === DEFAULT_CREATOR_PROFILE.tagline;
+    const isDefBio = !prof.bio || prof.bio === DEFAULT_CREATOR_PROFILE.bio;
+    const dispName = (isEn && isDefName) ? 'Prasenjit Roy' : (prof.name || DEFAULT_CREATOR_PROFILE.name);
+    const dispTag = (isEn && isDefTag) ? 'Dishari Bangla — WBCS · Panchayat · Nirman Sahayak · Clerkship · TET · WBP' : (prof.tagline || DEFAULT_CREATOR_PROFILE.tagline);
+    const dispBio = (isEn && isDefBio) ? 'Official-pattern full-mark CBT mock tests, 54 deep study chapters, and 2,140+ verified bilingual questions for West Bengal government exams.' : (prof.bio || DEFAULT_CREATOR_PROFILE.bio);
+    const photo = getCreatorPhotoSrc();
+    document.querySelectorAll('.js-creator-name').forEach((el) => { el.textContent = dispName; });
+    document.querySelectorAll('.js-creator-tagline').forEach((el) => { el.textContent = dispTag; });
+    document.querySelectorAll('.js-creator-bio').forEach((el) => { el.textContent = dispBio; });
+    document.querySelectorAll('.js-creator-avatar').forEach((el) => {
+      el.src = photo;
+      el.alt = dispName;
+    });
+    document.title = isEn ? `Dishari Bangla — ${dispName}` : `দিশারী বাংলা — ${dispName}`;
+  }
+
+  function openProfileModal() {
+    const prof = USER.creatorProfile || DEFAULT_CREATOR_PROFILE;
+    _pendingPhotoDataUrl = null;
+    document.getElementById('profNameInput').value = prof.name || '';
+    document.getElementById('profTaglineInput').value = prof.tagline || '';
+    document.getElementById('profBioInput').value = prof.bio || '';
+    document.getElementById('profilePreviewImg').src = getCreatorPhotoSrc();
+    document.getElementById('profileModal').classList.add('open');
+    syncBodyOverlayLock();
+  }
+
+  function closeProfileModal() {
+    const m = document.getElementById('profileModal');
+    if (m) m.classList.remove('open');
+    syncBodyOverlayLock();
   }
 
   // ===== Global Error Boundary, Network Monitor & PWA Service Worker =====
@@ -2725,9 +2875,10 @@
   window.addEventListener('unhandledrejection', () => { showGlobalErrorBanner(); });
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('tab-hidden', document.hidden);
-    if (!document.hidden && UI.view === 'dashboard' && !CBT) updateCountdown(true);
   });
   window.addEventListener('popstate', () => {
+    const pm = document.getElementById('profileModal');
+    if (pm && pm.classList.contains('open')) { closeProfileModal(); return; }
     const palSide = document.getElementById('cbtSideDrawer');
     if (palSide && palSide.classList.contains('open')) { closeCBTPalette(); return; }
     const drawer = document.getElementById('leftDrawer');
@@ -2744,13 +2895,14 @@
     else if (!h && UI.view !== 'dashboard') switchView('dashboard', { fromHistory: true });
   });
   window.addEventListener('online', () => { updateNetworkStatus(); toast('🌐 ইন্টারনেট সংযোগ ফিরে এসেছে।'); });
-  window.addEventListener('offline', () => { updateNetworkStatus(); toast('📴 অফলাইন মোড সক্রিয় — সমস্ত ১১টি প্যাক অফলাইনে কাজ করবে।'); });
+  window.addEventListener('offline', () => { updateNetworkStatus(); toast('📴 অফলাইন মোড সক্রিয় — সমস্ত ১৪টি প্যাক অফলাইনে কাজ করবে।'); });
 
   // ===== Bootstrap =====
   async function init() {
     UI.lang = USER.lang || 'bi';
     UI.noteFontPx = USER.noteFontPx || 16;
     applyTheme();
+    applyCreatorProfile();
     updateNetworkStatus();
     registerServiceWorker();
     applyUILanguage();
@@ -2760,8 +2912,6 @@
     const startHash = (window.location.hash || '').replace('#', '').trim();
     if (startHash && VALID_VIEWS.includes(startHash)) switchView(startHash, { fromHistory: true });
     else renderDashboard();
-    updateCountdown(true);
-    setInterval(updateCountdown, 1000);
     tryRestoreCBTSession();
   }
 

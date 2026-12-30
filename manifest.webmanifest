@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "দিশারী বাংলা (Dishari Bangla) — Pro Exam Portal",
+  "name": "দিশারী বাংলা — প্রসেনজিৎ রায় (Dishari Bangla Pro)",
   "short_name": "দিশারী বাংলা",
-  "description": "পশ্চিমবঙ্গ সরকারি চাকরির (WB Gram Panchayat WBPRMS, WBCS, WBPSC Clerkship, Primary TET ও WBP) সম্পূর্ণ অফলাইন-রেডি দ্বিভাষিক CBT মক টেস্ট ও পাঠ্যবই পোর্টাল।",
+  "description": "প্রসেনজিৎ রায় কর্তৃক নির্মিত পশ্চিমবঙ্গ সরকারি চাকরির (WBPRMS পঞ্চায়েত, নির্মাণ সহায়ক, WBCS, Clerkship, Primary TET, School SI ও WBP) অফলাইন দ্বিভাষিক CBT মক টেস্ট ও পাঠ্যবই পোর্টাল।",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -10,9 +10,12 @@
     "standalone",
     "minimal-ui"
   ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "orientation": "portrait-primary",
-  "background_color": "#f8fafc",
-  "theme_color": "#1d4ed8",
+  "background_color": "#f4f7fb",
+  "theme_color": "#1e3a8a",
   "lang": "bn-IN",
   "dir": "ltr",
   "categories": [
@@ -57,19 +60,19 @@
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "দিশারী বাংলা — ড্যাশবোর্ড ও ১৫/১৫ WBPRMS পঞ্চায়েত মক হাব"
+      "label": "দিশারী বাংলা — প্রসেনজিৎ রায় (৮-পরীক্ষার ডাইরেক্ট হাব)"
     },
     {
       "src": "./screenshot-mobile.png",
       "sizes": "540x960",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "দিশারী বাংলা — মোবাইল অফলাইন CBT মক টেস্ট"
+      "label": "দিশারী বাংলা — মোবাইল ফুল-স্ক্রিন CBT ও নোটস"
     }
   ],
   "shortcuts": [
     {
-      "name": "পঞ্চায়েত হাব (১৫ মক)",
+      "name": "পঞ্চায়েত ও নির্মাণ সহায়ক",
       "short_name": "পঞ্চায়েত",
       "url": "./index.html#panchayat",
       "icons": [
@@ -81,7 +84,7 @@
       ]
     },
     {
-      "name": "পাঠ্যবই নোটস (৪৫ অধ্যায়)",
+      "name": "পাঠ্যবই নোটস (৫৪ অধ্যায়)",
       "short_name": "নোটস",
       "url": "./index.html#notes",
       "icons": [
@@ -92,8 +95,5 @@
         }
       ]
     }
-  ],
-  "launch_handler": {
-    "client_mode": "focus-existing"
-  }
+  ]
 }

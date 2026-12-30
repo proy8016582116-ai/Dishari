@@ -1,12 +1,13 @@
-/* দিশারী বাংলা (Dishari Bangla) — Production Service Worker v9.5.0 */
-const CACHE_VERSION = 'dishari-bangla-v9.5.0';
+/* দিশারী বাংলা (Dishari Bangla — প্রসেনজিৎ রায়) — Service Worker v10.0.2 */
+const CACHE_VERSION = 'dishari-bangla-v10.0.2';
 
 const CORE_SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=9.5.0',
-  './app.js?v=9.5.0',
+  './styles.css?v=10.0.2',
+  './app.js?v=10.0.2',
   './manifest.webmanifest',
+  './creator-prasenjit.png',
   './favicon.svg',
   './icon-192.svg',
   './icon-512.svg',
@@ -70,8 +71,6 @@ self.addEventListener('fetch', (event) => {
     p.endsWith('.json') ||
     p.endsWith('.webmanifest');
 
-  // Network-First for HTML/CSS/app.js/JSON so GitHub Pages updates appear immediately when online,
-  // while falling back cleanly to Cache Storage when offline!
   if (isNetworkFirst) {
     event.respondWith(
       fetch(event.request)
@@ -87,7 +86,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-First for heavy bundle (packs_bundle.js) & static images/icons
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)

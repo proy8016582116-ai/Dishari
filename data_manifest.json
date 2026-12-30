@@ -1,6 +1,6 @@
 {
-  "appName": "দিশারী বাংলা (Dishari Bangla) — Final Production PWA Edition (v9.5.0)",
-  "version": "9.5.0",
+  "appName": "দিশারী বাংলা — প্রসেনজিৎ রায় এডিশন (v10.0.2)",
+  "version": "10.0.2",
   "updated": "2026-12-30",
   "packs": [
     "pack1_panchayat_master.json",
@@ -13,6 +13,9 @@
     "pack8_panchayat_vol3_mocks8_9_deep_notes.json",
     "pack9_panchayat_vol4_mocks10_11_deep_notes.json",
     "pack10_panchayat_vol5_mocks12_13_deep_notes.json",
-    "pack11_panchayat_vol6_mocks14_15_final_notes.json"
+    "pack11_panchayat_vol6_mocks14_15_final_notes.json",
+    "pack12_tet_school_si_cdp_master.json",
+    "pack13_wbcs_prelims_mock_deep_notes.json",
+    "pack14_nirman_accounts_deo_reasoning_ca.json"
   ]
 }
