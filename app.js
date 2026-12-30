@@ -13,12 +13,220 @@
   ]);
   const ALLOWED_HTML_ATTRS = new Set(['class', 'colspan', 'rowspan']);
 
+  const I18N = {
+    bn: {
+      brandName: 'দিশারী বাংলা',
+      brandSub: 'পঞ্চায়েত · WBCS · Clerkship · TET · WBP',
+      drawerTitle: '📚 দিশারী বাংলা মেনু',
+      dsQs: 'যাচাইকৃত প্রশ্ন',
+      dsMocks: 'সম্পন্ন মক',
+      dsAcc: 'গড় সঠিকতা',
+      navDashboard: '🏠 ড্যাশবোর্ড',
+      navPanchayat: '🏛️ পঞ্চায়েত মেগা হাব',
+      navMocks: '⏱️ ফুল মক টেস্ট (CBT)',
+      navNotes: '📖 পূর্ণাঙ্গ নোটস ভল্ট',
+      navQbank: '❓ প্রশ্নব্যাংক ও PYQ',
+      navDesc: '✍️ বর্ণনামূলক ও ভোকাব',
+      navSyllabus: '📋 সিলেবাস ট্র্যাকার',
+      navProgress: '📊 অগ্রগতি ও বিশ্লেষণ',
+      navPacks: '📦 প্যাক ও ব্যাকআপ (JSON)',
+      heroTitle: 'দিশারী বাংলা — ১০/১০ এক্সাম কমান্ড সেন্টার',
+      heroSub: 'পশ্চিমবঙ্গ গ্রাম পঞ্চায়েত (WBPRMS), WBCS, WBPSC Clerkship, Primary TET, School SI ও WBP/KP-র জন্য পাঠ্যবই-মানের ৪৫টি গভীর নোটস, ১৮টি আসল ফুল-মার্ক CBT মক টেস্ট এবং ১,৭৫০+ যাচাইকৃত প্রশ্নভান্ডার।',
+      btnPanchayatHub: '🏛️ পঞ্চায়েত মেগা হাব',
+      btnReadNotes: '📖 ৪৫ অধ্যায়ের নোটস পড়ো',
+      btnTakeMock: '⏱️ ফুল মক টেস্ট দাও',
+      cdTitle: '🔥 পরবর্তী সাপ্তাহিক মেগা মক (রবিবার রাত ৮:০০)',
+      kpiQsLbl: 'হাতে-তৈরি বাইলিঙ্গুয়াল প্রশ্ন',
+      kpiNotesLbl: 'পূর্ণাঙ্গ নোটস অধ্যায় সম্পন্ন',
+      kpiMocksLbl: 'সম্পন্ন CBT মক টেস্ট',
+      kpiVocabLbl: 'বর্ণনামূলক ও ভোকাবুলারি ভল্ট',
+      panchayatTitle: '🏛️ পশ্চিমবঙ্গ গ্রাম পঞ্চায়েত (WBPRMS) — মেগা প্রস্তুতি হাব',
+      mocksTitle: '⏱️ আসল ফুল-মার্ক CBT মক টেস্ট ভান্ডার (TCS iON / WBPSC / WBPRMS প্যাটার্ন)',
+      builderTitle: '🛠️ অসীম কাস্টম মক টেস্ট বিল্ডার',
+      btnCustomStart: '▶️ কাস্টম মক শুরু করো',
+      tocBtnLabel: '📚 অধ্যায় তালিকা',
+      tocHeading: 'সূচিপত্র',
+      cbtPalBtn: 'প্যালেট',
+      cbtSubmit: 'সাবমিট',
+      cbtPaletteTitle: 'কোয়েশ্চেন প্যালেট',
+      cbtPrev: '◀ পূর্ববর্তী',
+      cbtMark: '🔖 রিভিউ',
+      cbtClear: '🧹 মুছুন',
+      cbtNext: 'পরবর্তী ▶',
+      mbnHome: 'হোম',
+      mbnPanchayat: 'পঞ্চায়েত',
+      mbnMocks: 'মক',
+      mbnNotes: 'নোটস',
+      mbnQbank: 'প্রশ্নব্যাংক',
+      phNoteSearch: 'নোটস খুঁজুন (যেমন: ধারা ১২, MGNREGA, সন্ধি, সান্দাকফু)...',
+      phQbSearch: 'প্রশ্ন, টপিক বা ব্যাখ্যা খুঁজুন...',
+      phVocabSearch: 'ইংরেজি বা বাংলা শব্দ, বাগধারা, বানান খুঁজুন...',
+      cdDays: 'দিন', cdHours: 'ঘণ্টা', cdMins: 'মিনিট', cdSecs: 'সেকেন্ড',
+      tickerTag: 'আপডেট',
+      kpiQsSub: '০% ডুপ্লিকেট · গাণিতিকভাবে যাচাইকৃত',
+      kpiNotesSub: '২,৭২,৭০০+ অক্ষর · Exam Traps সহ',
+      kpiVocabSub: '১২ মডেল উত্তর + ৫০০ শব্দভান্ডার',
+      dashQuickTitle: '🚀 দ্রুত শুরু করো (জনপ্রিয় ফুল মক)',
+      btnViewAllMocks: 'সকল ১৮টি মক ▶',
+      dailyTitle: '⚡ আজকের বাছাইকৃত প্র্যাকটিস (Daily PYQ)',
+      btnPrev: '◀ পূর্ববর্তী', btnNext: 'পরবর্তী ▶',
+      goalsTitle: '🎯 দৈনিক স্টাডি লক্ষ্য',
+      goalsSub: 'প্রতিদিন ছোট ছোট লক্ষ্য পূরণ করলে পরীক্ষার আগে পুরো সিলেবাস অনায়াসে শেষ হবে।',
+      dashPacksTitle: '📦 লোডকৃত কনটেন্ট প্যাক',
+      dashRecentTitle: '🕒 সাম্প্রতিক মক ফলাফল',
+      panchayatMocksHead: '🎯 আসল ৮৫-নম্বরের ফুল-মার্ক CBT মক টেস্ট (৯০ মিনিট · -০.২৫ নেগেটিভ)',
+      panchayatDrillsHead: '⚡ পঞ্চায়েত বিষয়ভিত্তিক র‍্যাপিড ড্রিল ও পোস্ট স্পেশাল',
+      panchayatNotesHead: '📖 পঞ্চায়েত মাস্টার নোটস (সকল গভীর অধ্যায়)',
+      btnWrongRetest: '🔁 ভুল প্রশ্ন রি-টেস্ট',
+      subjMocksTitle: '📚 বিষয়ভিত্তিক মিনি-মক অ্যারেনা',
+      qbHeadTitle: '❓ যাচাইকৃত বাইলিঙ্গুয়াল প্রশ্নব্যাংক',
+      btnFilteredMock: '▶️ ফিল্টার করা প্রশ্ন থেকে মক টেস্ট দাও',
+      dtabModels: '✍️ ১২টি পূর্ণাঙ্গ বর্ণনামূলক নমুনা',
+      dtabVocab: '📘 ৫০০ ভোকাবুলারি, বাগধারা ও বানান ভান্ডার',
+      sylTitle: '📋 ৮টি পশ্চিমবঙ্গ সরকারি পরীক্ষার সম্পূর্ণ সিলেবাস ট্র্যাকার',
+      progSubjTitle: '📊 বিষয়ভিত্তিক দক্ষতা ও সঠিকতা',
+      progSumTitle: '🏆 সামগ্রিক প্রস্তুতি সারাংশ',
+      progHistTitle: '🧾 মক টেস্টের সম্পূর্ণ ইতিহাস (বিস্তারিত উত্তর দেখতে ক্লিক করো)',
+      packsImportTitle: '📥 নতুন JSON কনটেন্ট প্যাক ইমপোর্ট করো',
+      btnExportBackup: '💾 প্রোগ্রেস ব্যাকআপ এক্সপোর্ট',
+      btnImportBackup: '📂 ব্যাকআপ রিস্টোর',
+      btnClearPacks: '🧹 কাস্টম প্যাক মুছুন',
+      btnResetProg: '🗑️ প্রোগ্রেস রিসেট',
+      diagTitle: '🩺 সিস্টেম হেলথ ও ডেটা ডায়াগনস্টিকস',
+      activePacksTitle: '📦 সক্রিয় কনটেন্ট প্যাকসমূহ',
+      modalSubmitTitle: '📝 মক টেস্ট সাবমিট করতে চাও?',
+      modalCancel: 'ফিরে যাও',
+      modalConfirm: 'হ্যাঁ, সাবমিট ও ফলাফল দেখো',
+      resHeaderDefault: 'মক টেস্ট ফলাফল ও বিশ্লেষণ',
+      btnPrint: '🖨️ প্রিন্ট',
+      btnRetestWrongShort: '🔁 ভুল রি-টেস্ট',
+      btnClose: '✕ বন্ধ',
+      dynStartCbt: '▶️ CBT মক শুরু করো',
+      dynStartFullMock: '▶️ ফুল মক টেস্ট শুরু করো',
+      dynStartDrill: '⚡ প্র্যাকটিস শুরু',
+      dynOpenChapter: '📖 অধ্যায় পড়ো ও মিনি-কুইজ দাও',
+      dynDoneMark: '✅ পড়া সম্পন্ন',
+      dynMarkDone: '☑️ সম্পন্ন চিহ্ন দাও',
+      dynPrevChapter: '◀ পূর্ববর্তী অধ্যায়',
+      dynNextChapter: 'পরবর্তী অধ্যায় ▶',
+      dynAnsLbl: 'উত্তর', dynUnansLbl: 'উত্তরহীন', dynRevLbl: 'রিভিউ', dynUnvisLbl: 'অদেখা',
+      dynTotalQs: 'মোট প্রশ্ন', dynAnswered: 'উত্তর দিয়েছ', dynRemaining: 'বাকি রয়েছে',
+      dynFinalScore: 'চূড়ান্ত স্কোর', dynCorrectAns: 'সঠিক উত্তর', dynWrongAns: 'ভুল উত্তর', dynAccuracy: 'সঠিকতার হার',
+      dynSkipped: 'বাদ', dynAllQs: 'সব প্রশ্ন', dynWrongOnly: 'শুধু ভুল', dynSkipOnly: 'উত্তরহীন', dynCorrectOnly: 'সঠিক'
+    },
+    en: {
+      brandName: 'Dishari Bangla',
+      brandSub: 'Panchayat · WBCS · Clerkship · TET · WBP',
+      drawerTitle: '📚 Dishari Bangla Menu',
+      dsQs: 'Verified Qs',
+      dsMocks: 'Mocks Done',
+      dsAcc: 'Avg Accuracy',
+      navDashboard: '🏠 Dashboard',
+      navPanchayat: '🏛️ Panchayat Mega Hub',
+      navMocks: '⏱️ Full Mock Tests (CBT)',
+      navNotes: '📖 Complete Notes Vault',
+      navQbank: '❓ Question Bank & PYQ',
+      navDesc: '✍️ Descriptive & Vocab',
+      navSyllabus: '📋 Syllabus Tracker',
+      navProgress: '📊 Progress & Analytics',
+      navPacks: '📦 Packs & Backup (JSON)',
+      heroTitle: 'Dishari Bangla — 10/10 Exam Command Centre',
+      heroSub: '45 textbook-grade chapters, 18 full-mark CBT mock tests (15/15 WBPRMS Gram Panchayat + WBCS/Clerkship/WBP), and 1,750+ verified bilingual questions — 100% offline-ready.',
+      btnPanchayatHub: '🏛️ Panchayat Mega Hub',
+      btnReadNotes: '📖 Read 45 Study Chapters',
+      btnTakeMock: '⏱️ Start Full Mock Test',
+      cdTitle: '🔥 Next Weekly Mega Mock (Sunday 8:00 PM)',
+      kpiQsLbl: 'Handcrafted Bilingual Questions',
+      kpiNotesLbl: 'Study Chapters Completed',
+      kpiMocksLbl: 'CBT Mock Tests Taken',
+      kpiVocabLbl: 'Descriptive & Vocabulary Vault',
+      panchayatTitle: '🏛️ WB Gram Panchayat (WBPRMS) — Mega Preparation Hub',
+      mocksTitle: '⏱️ Full-Mark CBT Mock Test Library (WBPRMS / WBPSC Pattern)',
+      builderTitle: '🛠️ Custom Mock Test Builder',
+      btnCustomStart: '▶️ Start Custom Mock',
+      tocBtnLabel: '📚 Chapters List',
+      tocHeading: 'Table of Contents',
+      cbtPalBtn: 'Palette',
+      cbtSubmit: 'Submit',
+      cbtPaletteTitle: 'Question Palette',
+      cbtPrev: '◀ Prev',
+      cbtMark: '🔖 Review',
+      cbtClear: '🧹 Clear',
+      cbtNext: 'Next ▶',
+      mbnHome: 'Home',
+      mbnPanchayat: 'Panchayat',
+      mbnMocks: 'Mocks',
+      mbnNotes: 'Notes',
+      mbnQbank: 'Q-Bank',
+      phNoteSearch: 'Search chapters (e.g., Article 243, MGNREGA, Sandakphu)...',
+      phQbSearch: 'Search questions, topics, or explanations...',
+      phVocabSearch: 'Search English/Bengali words, idioms, spellings...',
+      cdDays: 'Days', cdHours: 'Hours', cdMins: 'Mins', cdSecs: 'Secs',
+      tickerTag: 'UPDATE',
+      kpiQsSub: '0% Duplicates · Mathematically Verified',
+      kpiNotesSub: '272,700+ Chars · With Exam Traps',
+      kpiVocabSub: '12 Model Answers + 500 Vocabulary',
+      dashQuickTitle: '🚀 Quick Launch (Featured Full Mocks)',
+      btnViewAllMocks: 'All 18 Mocks ▶',
+      dailyTitle: '⚡ Daily Selected Practice (PYQ)',
+      btnPrev: '◀ Prev', btnNext: 'Next ▶',
+      goalsTitle: '🎯 Daily Study Goals',
+      goalsSub: 'Complete small daily targets consistently to master the entire syllabus before exam day.',
+      dashPacksTitle: '📦 Loaded Content Packs',
+      dashRecentTitle: '🕒 Recent Mock Results',
+      panchayatMocksHead: '🎯 Official 85-Mark Full CBT Mocks (90 Min · -0.25 Negative)',
+      panchayatDrillsHead: '⚡ Panchayat Subject Rapid Drills & Post Specials',
+      panchayatNotesHead: '📖 Panchayat Master Notes (All Deep Chapters)',
+      btnWrongRetest: '🔁 Retest Wrong Qs',
+      subjMocksTitle: '📚 Subject-Wise Mini-Mock Arena',
+      qbHeadTitle: '❓ Verified Bilingual Question Bank',
+      btnFilteredMock: '▶️ Start Mock from Filtered Qs',
+      dtabModels: '✍️ 12 Descriptive Writing Models',
+      dtabVocab: '📘 500 Vocabulary, Idioms & Spelling Vault',
+      sylTitle: '📋 8 West Bengal Govt Exam Syllabus Tracker',
+      progSubjTitle: '📊 Subject-Wise Accuracy & Mastery',
+      progSumTitle: '🏆 Overall Preparation Summary',
+      progHistTitle: '🧾 Complete Mock Test History (Tap to review solutions)',
+      packsImportTitle: '📥 Import New JSON Content Pack',
+      btnExportBackup: '💾 Export Progress Backup',
+      btnImportBackup: '📂 Restore Backup',
+      btnClearPacks: '🧹 Clear Custom Packs',
+      btnResetProg: '🗑️ Reset Progress',
+      diagTitle: '🩺 System Health & Data Diagnostics',
+      activePacksTitle: '📦 Active Content Packs',
+      modalSubmitTitle: '📝 Submit Mock Test Now?',
+      modalCancel: 'Go Back',
+      modalConfirm: 'Yes, Submit & View Result',
+      resHeaderDefault: 'Mock Test Result & Analysis',
+      btnPrint: '🖨️ Print',
+      btnRetestWrongShort: '🔁 Retest Wrong',
+      btnClose: '✕ Close',
+      dynStartCbt: '▶️ Start CBT Mock',
+      dynStartFullMock: '▶️ Start Full Mock Test',
+      dynStartDrill: '⚡ Start Practice',
+      dynOpenChapter: '📖 Read Chapter & Quiz',
+      dynDoneMark: '✅ Completed',
+      dynMarkDone: '☑️ Mark Complete',
+      dynPrevChapter: '◀ Previous Chapter',
+      dynNextChapter: 'Next Chapter ▶',
+      dynAnsLbl: 'Answered', dynUnansLbl: 'Not Ans', dynRevLbl: 'Review', dynUnvisLbl: 'Unvisited',
+      dynTotalQs: 'Total Questions', dynAnswered: 'Answered', dynRemaining: 'Unanswered',
+      dynFinalScore: 'Final Score', dynCorrectAns: 'Correct', dynWrongAns: 'Wrong', dynAccuracy: 'Accuracy',
+      dynSkipped: 'Skipped', dynAllQs: 'All Qs', dynWrongOnly: 'Wrong Only', dynSkipOnly: 'Skipped', dynCorrectOnly: 'Correct'
+    }
+  };
+
+  function t(key) {
+    const dict = UI.lang === 'en' ? I18N.en : I18N.bn;
+    return dict[key] !== undefined ? dict[key] : (I18N.bn[key] || '');
+  }
+
   const DEFAULT_GOALS = [
-    { id: 'g1', text: 'কমপক্ষে ১টি পূর্ণাঙ্গ নোটস অধ্যায় ও তার ৫-প্রশ্নের মিনি-কুইজ শেষ করা' },
-    { id: 'g2', text: '১টি ফুল-মার্ক বা বিষয়ভিত্তিক CBT মক টেস্ট দেওয়া ও ভুল বিশ্লেষণ করা' },
-    { id: 'g3', text: 'আজকের ২০টি বাছাইকৃত প্র্যাকটিস প্রশ্ন (Daily PYQ) সমাধান করা' },
-    { id: 'g4', text: 'ভোকাবুলারি ও বাগধারা ভান্ডার থেকে ২০টি নতুন শব্দ রিভিশন করা' },
-    { id: 'g5', text: 'বর্ণনামূলক হাব থেকে ১টি প্রতিবেদন/সারাংশ/বঙ্গানুবাদ অনুশীলন করা' }
+    { id: 'g1', text: 'কমপক্ষে ১টি পূর্ণাঙ্গ নোটস অধ্যায় ও তার ৫-প্রশ্নের মিনি-কুইজ শেষ করা', textEn: 'Complete at least 1 full study chapter and its 5-question self-check quiz' },
+    { id: 'g2', text: '১টি ফুল-মার্ক বা বিষয়ভিত্তিক CBT মক টেস্ট দেওয়া ও ভুল বিশ্লেষণ করা', textEn: 'Attempt 1 full-mark or subject CBT mock test and review every wrong answer' },
+    { id: 'g3', text: 'আজকের ২০টি বাছাইকৃত প্র্যাকটিস প্রশ্ন (Daily PYQ) সমাধান করা', textEn: 'Solve today’s 20 selected Daily PYQ practice questions' },
+    { id: 'g4', text: 'ভোকাবুলারি ও বাগধারা ভান্ডার থেকে ২০টি নতুন শব্দ রিভিশন করা', textEn: 'Revise 20 entries from the Vocabulary, Idioms & Spelling vault' },
+    { id: 'g5', text: 'বর্ণনামূলক হাব থেকে ১টি প্রতিবেদন/সারাংশ/বঙ্গানুবাদ অনুশীলন করা', textEn: 'Practise 1 report, précis, or translation from the Descriptive Hub' }
   ];
 
   const SYLLABUS_DATA = {
@@ -586,6 +794,90 @@
 
   const VALID_VIEWS = ['dashboard', 'panchayat', 'mocks', 'notes', 'qbank', 'descriptive', 'syllabus', 'progress', 'packs'];
 
+  function applyUILanguage() {
+    const dict = UI.lang === 'en' ? I18N.en : I18N.bn;
+    document.documentElement.lang = UI.lang === 'en' ? 'en' : 'bn';
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.dataset.i18n;
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+    const setPh = (id, key) => { const el = document.getElementById(id); if (el && dict[key]) el.placeholder = dict[key]; };
+    setPh('noteSearch', 'phNoteSearch');
+    setPh('qbSearch', 'phQbSearch');
+    setPh('vocabSearch', 'phVocabSearch');
+    const cbtLangBtn = document.getElementById('cbtLangBtn');
+    if (cbtLangBtn) {
+      cbtLangBtn.textContent = UI.lang === 'en' ? 'EN' : (UI.lang === 'bn' ? 'বাংলা' : 'বাং+EN');
+    }
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      const act = b.dataset.lang === UI.lang;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-pressed', act ? 'true' : 'false');
+    });
+    updateNetworkStatus();
+  }
+
+  function renderCurrentView() {
+    if (UI.view === 'dashboard') renderDashboard();
+    else if (UI.view === 'panchayat') renderPanchayatHub();
+    else if (UI.view === 'mocks') renderMocksHub();
+    else if (UI.view === 'notes') renderNotesView();
+    else if (UI.view === 'qbank') renderQBankView();
+    else if (UI.view === 'descriptive') renderDescriptiveView();
+    else if (UI.view === 'syllabus') renderSyllabusView();
+    else if (UI.view === 'progress') renderProgressView();
+    else if (UI.view === 'packs') renderPacksView();
+  }
+
+  function setLanguage(newLang, showToastMsg) {
+    if (!['bi', 'bn', 'en'].includes(newLang)) return;
+    UI.lang = newLang;
+    USER.lang = newLang;
+    applyUILanguage();
+    saveUserState();
+    if (CBT) renderCBT();
+    if (ACTIVE_RESULT && document.getElementById('resultOverlay').classList.contains('active')) {
+      showResultScreen(ACTIVE_RESULT, UI.resFilter);
+    }
+    renderCurrentView();
+    if (showToastMsg) {
+      const label = newLang === 'en' ? '🌐 Language switched to English' : (newLang === 'bn' ? '🌐 ভাষা: শুধু বাংলা সক্রিয়' : '🌐 ভাষা: বাংলা + English (দ্বিভাষিক)');
+      toast(label);
+    }
+  }
+
+  function openCBTPalette() {
+    const side = document.getElementById('cbtSideDrawer');
+    const bd = document.getElementById('cbtPalBackdrop');
+    const btn = document.getElementById('cbtPalToggleBtn');
+    if (side) side.classList.add('open');
+    if (bd) bd.classList.add('open');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeCBTPalette() {
+    const side = document.getElementById('cbtSideDrawer');
+    const bd = document.getElementById('cbtPalBackdrop');
+    const btn = document.getElementById('cbtPalToggleBtn');
+    if (side) side.classList.remove('open');
+    if (bd) bd.classList.remove('open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function openMobileToc() {
+    const toc = document.getElementById('notesTocAside');
+    const btn = document.getElementById('mobileTocToggle');
+    if (toc) toc.classList.add('mobile-open');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeMobileToc() {
+    const toc = document.getElementById('notesTocAside');
+    const btn = document.getElementById('mobileTocToggle');
+    if (toc) toc.classList.remove('mobile-open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
   function switchView(viewName, opts = {}) {
     if (!VALID_VIEWS.includes(viewName)) viewName = 'dashboard';
     // Ensure result overlay closes if user navigates home/tab via header
@@ -600,6 +892,11 @@
     if (target) target.classList.add('active');
     document.querySelectorAll('#drawerNav .nav-item').forEach(b => {
       const act = b.dataset.view === viewName;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-current', act ? 'page' : 'false');
+    });
+    document.querySelectorAll('#mobileBottomNav .mbn-item').forEach(b => {
+      const act = b.dataset.goto === viewName;
       b.classList.toggle('active', act);
       b.setAttribute('aria-current', act ? 'page' : 'false');
     });
@@ -667,17 +964,18 @@
     setTxt('dsQs', totalQs);
     setTxt('dsMocks', mocksTaken);
     setTxt('dsAcc', avgAcc + '%');
-    setTxt('nbMocks', DB.mocks.length + ' সেট');
-    setTxt('nbPanchayat', DB.panchayatMocks.length + ' ফুল মক');
-    setTxt('nbNotes', totalNotes + ' অধ্যায়');
+    const isEn = UI.lang === 'en';
+    setTxt('nbMocks', DB.mocks.length + (isEn ? ' Sets' : ' সেট'));
+    setTxt('nbPanchayat', DB.panchayatMocks.length + (isEn ? ' Mocks' : ' ফুল মক'));
+    setTxt('nbNotes', totalNotes + (isEn ? ' Ch.' : ' অধ্যায়'));
     setTxt('nbQbank', totalQs + '+');
     setTxt('nbVocab', totalVocab + DB.descriptive.length);
-    setTxt('nbPacks', DB.packs.length + ' প্যাক');
+    setTxt('nbPacks', DB.packs.length + (isEn ? ' Packs' : ' প্যাক'));
 
     setTxt('kpiQs', totalQs);
     setTxt('kpiNotes', validDoneNotes + ' / ' + totalNotes);
     setTxt('kpiMocks', mocksTaken);
-    setTxt('kpiAccSub', 'গড় সঠিকতা: ' + avgAcc + '%');
+    setTxt('kpiAccSub', (isEn ? 'Avg Accuracy: ' : 'গড় সঠিকতা: ') + avgAcc + '%');
     setTxt('kpiVocab', totalVocab + DB.descriptive.length);
     setTxt('wrongCountSpan', USER.wrongIds.length);
   }
@@ -711,18 +1009,26 @@
     const qmHost = document.getElementById('dashQuickMocks');
     qmHost.innerHTML = !DB.mocks.length
       ? '<div class="card" style="grid-column:1/-1;border-left:4px solid var(--warn);"><strong>⚠️ ডেটা ফাইল (<code>packs_bundle.js</code>) পাওয়া যায়নি!</strong><div style="font-size:0.86rem;color:var(--muted);margin-top:6px;">GitHub-এ <code>index.html</code>-এর সাথে <code>packs_bundle.js</code> ফাইলটিও আপলোড করো এবং পেজ রিলোড দাও।</div></div>'
-      : DB.mocks.map(m => `
-      <div style="border:1px solid var(--border);border-radius:12px;padding:13px;background:var(--surface-2);display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
-        <div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-            <span class="badge badge-blue">${esc(m.exam)}</span>
-            <span class="badge badge-green">${m.totalQuestions} প্রশ্ন · ${m.durationMin} মি.</span>
-          </div>
-          <div style="font-weight:700;font-size:0.93rem;">${esc(m.title)}</div>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" data-start-mock="${esc(m.id)}">▶️ CBT মক শুরু করো</button>
-      </div>
-    `).join('');
+      : (function () {
+          const featured = [];
+          const pMocks = DB.panchayatMocks;
+          if (pMocks.length) featured.push(pMocks[0]);
+          if (pMocks.length > 1) featured.push(pMocks[pMocks.length - 1]);
+          DB.mocks.filter(x => x.exam !== 'Panchayat').slice(0, 2).forEach(x => featured.push(x));
+          const list = featured.length ? featured : DB.mocks.slice(0, 4);
+          return list.map(m => `
+            <div style="border:1px solid var(--border);border-radius:12px;padding:13px;background:var(--surface-2);display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                  <span class="badge badge-blue">${esc(m.exam)}</span>
+                  <span class="badge badge-green">${m.totalQuestions} Q · ${m.durationMin} min</span>
+                </div>
+                <div style="font-weight:700;font-size:0.92rem;">${esc(m.title)}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-start-mock="${esc(m.id)}">${esc(t('dynStartCbt'))}</button>
+            </div>
+          `).join('');
+        })();
 
     // Daily PYQ Widget
     renderDailyQuestion();
@@ -741,7 +1047,7 @@
       const checked = USER.goalsDone.includes(g.id);
       return `<label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;font-size:0.86rem;${checked ? 'text-decoration:line-through;opacity:0.72;' : ''}">
         <input type="checkbox" data-goal-id="${g.id}" ${checked ? 'checked' : ''} style="margin-top:3px;" />
-        <span>${esc(g.text)}</span>
+        <span>${esc(UI.lang === 'en' ? (g.textEn || g.text) : g.text)}</span>
       </label>`;
     }).join('');
 
@@ -787,7 +1093,7 @@
           <span class="badge badge-purple">${esc(q.topic || '')}</span>
           <span class="badge badge-warn">${esc(q.difficulty || 'Moderate')}</span>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" data-bm-q="${esc(q.id)}">${isBm ? '★ বুকমার্ক করা' : '☆ বুকমার্ক'}</button>
+        <button type="button" class="btn btn-outline btn-sm" data-bm-q="${esc(q.id)}">${UI.lang === 'en' ? (isBm ? '★ Bookmarked' : '☆ Bookmark') : (isBm ? '★ বুকমার্ক করা' : '☆ বুকমার্ক')}</button>
       </div>
       ${q.passage ? `<div class="q-passage">${esc(q.passage)}</div>` : ''}
       ${getQTitleHtml(q)}
@@ -825,7 +1131,7 @@
             ${(m.sections || []).map(s => `${s.name} (${s.count})`).join(' · ')}
           </div>
         </div>
-        <button type="button" class="btn btn-primary" data-start-mock="${esc(m.id)}">▶️ ফুল মক টেস্ট শুরু করো</button>
+        <button type="button" class="btn btn-primary" data-start-mock="${esc(m.id)}">${esc(t('dynStartFullMock'))}</button>
       </div>
     `).join('');
 
@@ -846,7 +1152,7 @@
           <div style="font-weight:800;font-size:0.95rem;margin-bottom:4px;">${esc(d.title)}</div>
           <div style="font-size:0.8rem;color:var(--muted);">${esc(d.desc)}</div>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" data-start-drill="${esc(d.subj)}" data-drill-title="${esc(d.title)}">⚡ প্র্যাকটিস শুরু</button>
+        <button type="button" class="btn btn-outline btn-sm" data-start-drill="${esc(d.subj)}" data-drill-title="${esc(d.title)}">${esc(t('dynStartDrill'))}</button>
       </div>
     `).join('');
 
@@ -863,7 +1169,7 @@
             <div style="font-weight:800;font-size:0.94rem;margin-bottom:4px;">${esc(n.title)}</div>
             <div style="font-size:0.8rem;color:var(--muted);">${esc(n.subtitle || '')}</div>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" data-open-note="${esc(n.id)}">📖 অধ্যায় পড়ো ও মিনি-কুইজ দাও</button>
+          <button type="button" class="btn btn-primary btn-sm" data-open-note="${esc(n.id)}">${esc(t('dynOpenChapter'))}</button>
         </div>
       `;
     }).join('');
@@ -924,8 +1230,9 @@
     });
 
     document.getElementById('tocCount').textContent = filtered.length;
+    const tocBtnCnt = document.getElementById('tocCountBtn'); if (tocBtnCnt) tocBtnCnt.textContent = filtered.length;
     const doneCnt = USER.completedNotes.filter(id => DB.noteMap.has(id)).length;
-    document.getElementById('tocDoneBadge').textContent = doneCnt + '/' + DB.notes.length + ' সম্পন্ন';
+    document.getElementById('tocDoneBadge').textContent = doneCnt + '/' + DB.notes.length + (UI.lang === 'en' ? ' Done' : ' সম্পন্ন');
     const pct = DB.notes.length ? Math.round((doneCnt / DB.notes.length) * 100) : 0;
     document.getElementById('tocProgFill').style.width = pct + '%';
 
@@ -1023,7 +1330,7 @@
         <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm" id="noteFontDec">A-</button>
           <button type="button" class="btn btn-outline btn-sm" id="noteFontInc">A+</button>
-          <button type="button" class="btn ${isDone ? 'btn-accent' : 'btn-outline'} btn-sm" data-toggle-note-done="${esc(note.id)}">${isDone ? '✅ পড়া সম্পন্ন' : '☑️ সম্পন্ন চিহ্ন দাও'}</button>
+          <button type="button" class="btn ${isDone ? 'btn-accent' : 'btn-outline'} btn-sm" data-toggle-note-done="${esc(note.id)}">${isDone ? esc(t('dynDoneMark')) : esc(t('dynMarkDone'))}</button>
           <button type="button" class="btn btn-outline btn-sm" id="notePrintBtn">🖨️ প্রিন্ট</button>
         </div>
       </div>
@@ -1035,8 +1342,8 @@
       ${miniQuizHtml}
 
       <div class="no-print" style="display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;">
-        ${prevNote ? `<button type="button" class="btn btn-outline btn-sm" data-select-note="${esc(prevNote.id)}">◀ পূর্ববর্তী অধ্যায়</button>` : '<span></span>'}
-        ${nextNote ? `<button type="button" class="btn btn-primary btn-sm" data-select-note="${esc(nextNote.id)}">পরবর্তী অধ্যায় ▶</button>` : '<span></span>'}
+        ${prevNote ? `<button type="button" class="btn btn-outline btn-sm" data-select-note="${esc(prevNote.id)}">${esc(t('dynPrevChapter'))}</button>` : '<span></span>'}
+        ${nextNote ? `<button type="button" class="btn btn-primary btn-sm" data-select-note="${esc(nextNote.id)}">${esc(t('dynNextChapter'))}</button>` : '<span></span>'}
       </div>
     `;
   }
@@ -1071,7 +1378,7 @@
     });
 
     const list = getFilteredQuestions();
-    document.getElementById('qbMatchInfo').textContent = list.length + 'টি প্রশ্ন মিলেছে';
+    document.getElementById('qbMatchInfo').textContent = UI.lang === 'en' ? (list.length + ' matched') : (list.length + 'টি প্রশ্ন মিলেছে');
 
     const totalPages = Math.max(1, Math.ceil(list.length / UI.qbPerPage));
     if (UI.qbPage > totalPages) UI.qbPage = totalPages;
@@ -1094,7 +1401,7 @@
               <span class="badge badge-purple">${esc(q.topic || '')}</span>
               <span class="badge badge-warn">${esc(q.difficulty || 'Moderate')}</span>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" data-bm-q="${esc(q.id)}">${isBm ? '★ বুকমার্ক' : '☆ বুকমার্ক'}</button>
+            <button type="button" class="btn btn-outline btn-sm" data-bm-q="${esc(q.id)}">${UI.lang === 'en' ? (isBm ? '★ Saved' : '☆ Save') : (isBm ? '★ বুকমার্ক' : '☆ বুকমার্ক')}</button>
           </div>
           ${q.passage ? `<div class="q-passage">${esc(q.passage)}</div>` : ''}
           ${getQTitleHtml(q)}
@@ -1117,9 +1424,9 @@
     }
 
     document.getElementById('qbPager').innerHTML = totalPages > 1 ? `
-      <button type="button" class="btn btn-outline btn-sm" id="qbPrevPage" ${UI.qbPage <= 1 ? 'disabled' : ''}>◀ পূর্ববর্তী পাতা</button>
-      <span class="badge badge-blue">পাতা ${UI.qbPage} / ${totalPages}</span>
-      <button type="button" class="btn btn-outline btn-sm" id="qbNextPage" ${UI.qbPage >= totalPages ? 'disabled' : ''}>পরবর্তী পাতা ▶</button>
+      <button type="button" class="btn btn-outline btn-sm" id="qbPrevPage" ${UI.qbPage <= 1 ? 'disabled' : ''}>${UI.lang === 'en' ? '◀ Prev Page' : '◀ পূর্ববর্তী পাতা'}</button>
+      <span class="badge badge-blue">${UI.lang === 'en' ? 'Page' : 'পাতা'} ${UI.qbPage} / ${totalPages}</span>
+      <button type="button" class="btn btn-outline btn-sm" id="qbNextPage" ${UI.qbPage >= totalPages ? 'disabled' : ''}>${UI.lang === 'en' ? 'Next Page ▶' : 'পরবর্তী পাতা ▶'}</button>
     ` : '';
   }
 
@@ -1390,7 +1697,7 @@
     };
 
     document.getElementById('cbtTitle').textContent = CBT.title;
-    document.getElementById('cbtSubInfo').textContent = `মোট প্রশ্ন: ${CBT.questions.length} · নেগেটিভ: -${CBT.neg}`;
+    document.getElementById('cbtSubInfo').textContent = UI.lang === 'en' ? `Total: ${CBT.questions.length} Qs · Negative: -${CBT.neg}` : `মোট প্রশ্ন: ${CBT.questions.length} · নেগেটিভ: -${CBT.neg}`;
     document.getElementById('cbtOverlay').classList.add('active');
     syncBodyOverlayLock();
     CBT._lastCur = -1;
@@ -1481,15 +1788,38 @@
     CBT.visited.add(CBT.cur);
     const keys = ['A', 'B', 'C', 'D'];
 
-    // Section tabs
-    document.getElementById('cbtSecBar').innerHTML = CBT.sections.map(s => {
+    const isEn = UI.lang === 'en';
+    // Section tabs + keep active section scrolled into view on mobile
+    const secBar = document.getElementById('cbtSecBar');
+    secBar.innerHTML = CBT.sections.map(s => {
       const isCur = q.subject === s.name;
       return `<button type="button" class="sec-pill ${isCur ? 'active' : ''}" data-cbt-jump="${s.startIdx}">${esc(s.name)} (${s.count})</button>`;
     }).join('');
+    const activePill = secBar.querySelector('.sec-pill.active');
+    if (activePill && activePill.scrollIntoView) {
+      activePill.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+    }
+
+    // Footer button states (Prev disabled on Q1, Next -> Submit on last Q, Mark visual toggle)
+    const isMarked = CBT.marked.has(CBT.cur);
+    const prevBtn = document.getElementById('cbtPrevBtn');
+    const nextBtn = document.getElementById('cbtSaveNextBtn');
+    const markBtn = document.getElementById('cbtMarkBtn');
+    if (prevBtn) prevBtn.disabled = CBT.cur === 0;
+    if (nextBtn) {
+      const isLast = CBT.cur >= CBT.questions.length - 1;
+      nextBtn.textContent = isLast ? (isEn ? 'Submit ✓' : 'সাবমিট ✓') : (isEn ? 'Next ▶' : 'পরবর্তী ▶');
+      nextBtn.classList.toggle('btn-accent', isLast);
+      nextBtn.classList.toggle('btn-primary', !isLast);
+    }
+    if (markBtn) {
+      markBtn.classList.toggle('is-marked', isMarked);
+      markBtn.textContent = isMarked ? (isEn ? '🔖 Marked' : '🔖 মার্ক করা') : (isEn ? '🔖 Review' : '🔖 রিভিউ');
+    }
 
     // Question body
     const chosen = CBT.answers[q.id];
-    const isMarked = CBT.marked.has(CBT.cur);
+    document.getElementById('cbtSubInfo').textContent = isEn ? `Q ${CBT.cur + 1}/${CBT.questions.length} · Negative: -${CBT.neg}` : `প্রশ্ন ${CBT.cur + 1}/${CBT.questions.length} · নেগেটিভ: -${CBT.neg}`;
     const cbtMainEl = document.getElementById('cbtMainArea');
     const questionChanged = CBT._lastCur !== CBT.cur;
     CBT._lastCur = CBT.cur;
@@ -1497,10 +1827,10 @@
     cbtMainEl.innerHTML = `
       <div class="q-meta">
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <span class="badge badge-blue">প্রশ্ন ${CBT.cur + 1} / ${CBT.questions.length}</span>
+          <span class="badge badge-blue">${isEn ? 'Q' : 'প্রশ্ন'} ${CBT.cur + 1} / ${CBT.questions.length}</span>
           <span class="badge badge-green">${esc(q.subject)}</span>
           <span class="badge badge-purple">${esc(q.topic || '')}</span>
-          ${isMarked ? '<span class="badge badge-warn">🔖 রিভিউ মার্ক</span>' : ''}
+          ${isMarked ? `<span class="badge badge-warn">${isEn ? '🔖 Marked for Review' : '🔖 রিভিউ মার্ক'}</span>` : ''}
         </div>
         <span style="font-size:0.8rem;color:var(--muted);">+1 / -${CBT.neg}</span>
       </div>
@@ -1536,10 +1866,10 @@
     }).join('');
 
     document.getElementById('cbtPalLegend').innerHTML = `
-      <div><span class="badge badge-green">উত্তর: ${cAns + cAnsRev}</span></div>
-      <div><span class="badge badge-danger">উত্তরহীন: ${cNotAns}</span></div>
-      <div><span class="badge badge-purple">রিভিউ: ${cRev + cAnsRev}</span></div>
-      <div><span class="badge badge-blue">অদেখা: ${cUnvis}</span></div>
+      <div><span class="badge badge-green">${esc(t('dynAnsLbl'))}: ${cAns + cAnsRev}</span></div>
+      <div><span class="badge badge-danger">${esc(t('dynUnansLbl'))}: ${cNotAns}</span></div>
+      <div><span class="badge badge-purple">${esc(t('dynRevLbl'))}: ${cRev + cAnsRev}</span></div>
+      <div><span class="badge badge-blue">${esc(t('dynUnvisLbl'))}: ${cUnvis}</span></div>
     `;
     document.getElementById('cbtPalGrid').innerHTML = palHtml;
   }
@@ -1559,9 +1889,9 @@
     const total = CBT.questions.length;
     const ansCnt = Object.keys(CBT.answers).length;
     document.getElementById('submitSummary').innerHTML = `
-      <p style="margin:0 0 8px;">মোট প্রশ্ন: <strong>${total}</strong></p>
-      <p style="margin:0 0 8px;color:var(--accent);">উত্তর দিয়েছ: <strong>${ansCnt}</strong>টি</p>
-      <p style="margin:0;color:var(--danger);">বাকি রয়েছে: <strong>${total - ansCnt}</strong>টি</p>
+      <p style="margin:0 0 8px;">${esc(t('dynTotalQs'))}: <strong>${total}</strong></p>
+      <p style="margin:0 0 8px;color:var(--accent);">${esc(t('dynAnswered'))}: <strong>${ansCnt}</strong></p>
+      <p style="margin:0;color:var(--danger);">${esc(t('dynRemaining'))}: <strong>${total - ansCnt}</strong></p>
     `;
     document.getElementById('submitModal').classList.add('open');
     syncBodyOverlayLock();
@@ -1570,6 +1900,7 @@
   function submitCBTExam() {
     if (!CBT) return;
     clearInterval(CBT.timerId);
+    closeCBTPalette();
     document.getElementById('submitModal').classList.remove('open');
     document.getElementById('cbtOverlay').classList.remove('active');
     syncBodyOverlayLock();
@@ -1679,10 +2010,10 @@
 
     document.getElementById('resBody').innerHTML = `
       <div class="grid-4" style="margin-bottom:16px;">
-        <div class="kpi-card"><div class="kpi-val">${rec.score} / ${rec.total}</div><div class="kpi-lbl">চূড়ান্ত স্কোর (${rec.pct}%)</div></div>
-        <div class="kpi-card"><div class="kpi-val" style="color:var(--accent);">${rec.correct}</div><div class="kpi-lbl">সঠিক উত্তর (+${rec.correct})</div></div>
-        <div class="kpi-card"><div class="kpi-val" style="color:var(--danger);">${rec.wrong}</div><div class="kpi-lbl">ভুল উত্তর (-${(rec.wrong * rec.neg).toFixed(2)})</div></div>
-        <div class="kpi-card"><div class="kpi-val" style="color:var(--purple);">${rec.accuracy}%</div><div class="kpi-lbl">সঠিকতার হার · বাদ ${rec.unattempted}</div></div>
+        <div class="kpi-card"><div class="kpi-val">${rec.score} / ${rec.total}</div><div class="kpi-lbl">${esc(t('dynFinalScore'))} (${rec.pct}%)</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--accent);">${rec.correct}</div><div class="kpi-lbl">${esc(t('dynCorrectAns'))} (+${rec.correct})</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--danger);">${rec.wrong}</div><div class="kpi-lbl">${esc(t('dynWrongAns'))} (-${(rec.wrong * rec.neg).toFixed(2)})</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--purple);">${rec.accuracy}%</div><div class="kpi-lbl">${esc(t('dynAccuracy'))} · ${esc(t('dynSkipped'))} ${rec.unattempted}</div></div>
       </div>
 
       <div class="grid-2" style="margin-bottom:16px;">
@@ -1710,15 +2041,15 @@
       </div>
 
       <div class="chip-row no-print" id="resFilterRow">
-        <button type="button" class="chip ${filterMode === 'ALL' ? 'active' : ''}" data-res-filter="ALL">সব প্রশ্ন (${qsCount})</button>
-        <button type="button" class="chip ${filterMode === 'WRONG' ? 'active' : ''}" data-res-filter="WRONG">শুধু ভুল (${rec.wrong})</button>
-        <button type="button" class="chip ${filterMode === 'SKIP' ? 'active' : ''}" data-res-filter="SKIP">উত্তরহীন (${rec.unattempted})</button>
-        <button type="button" class="chip ${filterMode === 'CORRECT' ? 'active' : ''}" data-res-filter="CORRECT">সঠিক (${rec.correct})</button>
+        <button type="button" class="chip ${filterMode === 'ALL' ? 'active' : ''}" data-res-filter="ALL">${esc(t('dynAllQs'))} (${qsCount})</button>
+        <button type="button" class="chip ${filterMode === 'WRONG' ? 'active' : ''}" data-res-filter="WRONG">${esc(t('dynWrongOnly'))} (${rec.wrong})</button>
+        <button type="button" class="chip ${filterMode === 'SKIP' ? 'active' : ''}" data-res-filter="SKIP">${esc(t('dynSkipOnly'))} (${rec.unattempted})</button>
+        <button type="button" class="chip ${filterMode === 'CORRECT' ? 'active' : ''}" data-res-filter="CORRECT">${esc(t('dynCorrectOnly'))} (${rec.correct})</button>
       </div>
 
       <div id="resQuestionsHost">${buildResultQuestionsHtml(rec, filterMode)}</div>
     `;
-    document.getElementById('resultOverlay').scrollTop = 0;
+    const rsw = document.getElementById('resScrollWrap'); if (rsw) rsw.scrollTop = 0;
     document.getElementById('resultOverlay').classList.add('active');
     document.body.classList.add('result-open');
     syncBodyOverlayLock();
@@ -1745,6 +2076,8 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeDrawer();
+        closeCBTPalette();
+        closeMobileToc();
         document.getElementById('submitModal').classList.remove('open');
       syncBodyOverlayLock();
         const ro = document.getElementById('resultOverlay');
@@ -1753,6 +2086,16 @@
           document.body.classList.remove('result-open');
         }
         syncBodyOverlayLock();
+        return;
+      }
+      if (CBT && !document.getElementById('submitModal').classList.contains('open')) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'ArrowLeft' && CBT.cur > 0) {
+          CBT.cur--; saveCBTSession(); renderCBT();
+        } else if (e.key === 'ArrowRight' && CBT.cur < CBT.questions.length - 1) {
+          CBT.cur++; saveCBTSession(); renderCBT();
+        }
       }
     });
 
@@ -1763,24 +2106,39 @@
       saveUserState();
     });
 
-    // Language switcher
+    // Language switcher (Full App UI + Questions + Mid-Exam CBT)
     document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        UI.lang = btn.dataset.lang;
-        USER.lang = UI.lang;
-        document.querySelectorAll('.lang-btn').forEach(b => {
-          const act = b.dataset.lang === UI.lang;
-          b.classList.toggle('active', act);
-          b.setAttribute('aria-pressed', act ? 'true' : 'false');
-        });
-        saveUserState();
-        if (CBT) renderCBT();
-        if (ACTIVE_RESULT && document.getElementById('resultOverlay').classList.contains('active')) showResultScreen(ACTIVE_RESULT, UI.resFilter);
-        if (UI.view === 'dashboard') renderDailyQuestion();
-        if (UI.view === 'qbank') renderQBankView();
-        if (UI.view === 'notes') renderActiveNote(DB.noteMap.get(UI.activeNoteId));
-      });
+      btn.addEventListener('click', () => setLanguage(btn.dataset.lang, true));
     });
+    const cbtLangBtn = document.getElementById('cbtLangBtn');
+    if (cbtLangBtn) {
+      cbtLangBtn.addEventListener('click', () => {
+        const order = ['bi', 'bn', 'en'];
+        const next = order[(order.indexOf(UI.lang) + 1) % order.length];
+        setLanguage(next, true);
+      });
+    }
+
+    // Mobile CBT Palette Sheet & Mobile Notes TOC Controls
+    const palToggle = document.getElementById('cbtPalToggleBtn');
+    if (palToggle) palToggle.addEventListener('click', () => {
+      const side = document.getElementById('cbtSideDrawer');
+      if (side && side.classList.contains('open')) closeCBTPalette();
+      else openCBTPalette();
+    });
+    const palClose = document.getElementById('cbtPalCloseBtn');
+    if (palClose) palClose.addEventListener('click', closeCBTPalette);
+    const palBd = document.getElementById('cbtPalBackdrop');
+    if (palBd) palBd.addEventListener('click', closeCBTPalette);
+
+    const mobTocBtn = document.getElementById('mobileTocToggle');
+    if (mobTocBtn) mobTocBtn.addEventListener('click', () => {
+      const toc = document.getElementById('notesTocAside');
+      if (toc && toc.classList.contains('mobile-open')) closeMobileToc();
+      else openMobileToc();
+    });
+    const mobTocClose = document.getElementById('mobileTocClose');
+    if (mobTocClose) mobTocClose.addEventListener('click', closeMobileToc);
 
     // Drawer nav
     document.getElementById('drawerNav').addEventListener('click', (e) => {
@@ -1841,6 +2199,7 @@
     const debouncedNotesSearch = debounce(() => renderNotesView(), 120);
     document.getElementById('noteSearch').addEventListener('input', (e) => {
       UI.noteSearch = e.target.value;
+      if (UI.noteSearch.trim()) openMobileToc();
       debouncedNotesSearch();
     });
 
@@ -1925,7 +2284,7 @@
     });
 
     document.getElementById('exportProgressBtn').addEventListener('click', () => {
-      const payload = Object.assign({ exportedAt: new Date().toISOString(), appVersion: '9.2.0' }, USER);
+      const payload = Object.assign({ exportedAt: new Date().toISOString(), appVersion: '9.5.0' }, USER);
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1958,7 +2317,9 @@
           if (!confirm('এই ব্যাকআপ ফাইল থেকে তোমার সমস্ত প্রোগ্রেস ও মক হিস্ট্রি রিস্টোর করতে চাও?')) return;
           USER = migrateUserState(parsed);
           UI.lang = USER.lang;
+          UI.noteFontPx = USER.noteFontPx || 16;
           applyTheme();
+          applyUILanguage();
           saveUserState();
           renderPacksView();
           toast('✅ প্রোগ্রেস ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
@@ -2015,6 +2376,7 @@
     document.getElementById('cbtSubmitTopBtn').addEventListener('click', openSubmitConfirm);
     document.getElementById('cbtExitBtn').addEventListener('click', () => {
       if (!confirm('মক টেস্টটি সাবমিট না করেই বেরিয়ে আসতে চাও?')) return;
+      closeCBTPalette();
       clearInterval(CBT.timerId);
       clearCBTSession();
       CBT = null;
@@ -2083,6 +2445,11 @@
       const openNote = e.target.closest('[data-open-note]');
       if (openNote) {
         UI.activeNoteId = openNote.dataset.openNote;
+        UI.noteExamFilter = 'ALL';
+        UI.noteSearch = '';
+        const ns = document.getElementById('noteSearch');
+        if (ns) ns.value = '';
+        closeMobileToc();
         switchView('notes');
         return;
       }
@@ -2090,13 +2457,16 @@
       const selNote = e.target.closest('[data-select-note]');
       if (selNote) {
         UI.activeNoteId = selNote.dataset.selectNote;
+        closeMobileToc();
         renderNotesView();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const reader = document.getElementById('noteReaderHost');
+        if (reader) reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
 
       const noteEx = e.target.closest('[data-note-exam]');
-      if (noteEx) { UI.noteExamFilter = noteEx.dataset.noteExam; renderNotesView(); return; }
+      if (noteEx) { UI.noteExamFilter = noteEx.dataset.noteExam; renderNotesView(); if (window.innerWidth <= 1024) openMobileToc(); return; }
 
       const toggleDone = e.target.closest('[data-toggle-note-done]');
       if (toggleDone) {
@@ -2244,6 +2614,7 @@
       const cbtJump = e.target.closest('[data-cbt-jump]');
       if (cbtJump && CBT) {
         CBT.cur = parseInt(cbtJump.dataset.cbtJump, 10);
+        closeCBTPalette();
         saveCBTSession();
         renderCBT();
         return;
@@ -2294,13 +2665,21 @@
     const pill = document.getElementById('netStatusBadge');
     if (!pill) return;
     const online = navigator.onLine !== false;
-    pill.textContent = online ? '● অনলাইন' : '● অফলাইন মোড';
+    pill.textContent = UI.lang === 'en' ? (online ? '● Online' : '● Offline') : (online ? '● অনলাইন' : '● অফলাইন মোড');
     pill.classList.toggle('offline', !online);
   }
 
+  let swReloaded = false;
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        if (reg && reg.update) reg.update().catch(() => {});
+      }).catch(() => {});
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swReloaded || CBT) return;
+        swReloaded = true;
+        window.location.reload();
+      });
     }
   }
 
@@ -2349,6 +2728,8 @@
     if (!document.hidden && UI.view === 'dashboard' && !CBT) updateCountdown(true);
   });
   window.addEventListener('popstate', () => {
+    const palSide = document.getElementById('cbtSideDrawer');
+    if (palSide && palSide.classList.contains('open')) { closeCBTPalette(); return; }
     const drawer = document.getElementById('leftDrawer');
     if (drawer && drawer.classList.contains('open')) { closeDrawer(); return; }
     const ro = document.getElementById('resultOverlay');
@@ -2372,7 +2753,7 @@
     applyTheme();
     updateNetworkStatus();
     registerServiceWorker();
-    document.querySelectorAll('.lang-btn').forEach(b => { const act = b.dataset.lang === UI.lang; b.classList.toggle('active', act); b.setAttribute('aria-pressed', act ? 'true' : 'false'); });
+    applyUILanguage();
     bindEvents();
     await loadAllPacks();
     updateGlobalStats();

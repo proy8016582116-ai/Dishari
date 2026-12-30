@@ -1,11 +1,11 @@
-/* দিশারী বাংলা (Dishari Bangla) — Production Service Worker v9.2.0 */
-const CACHE_VERSION = 'dishari-bangla-v9.2.0';
+/* দিশারী বাংলা (Dishari Bangla) — Production Service Worker v9.5.0 */
+const CACHE_VERSION = 'dishari-bangla-v9.5.0';
 
 const CORE_SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './styles.css?v=9.5.0',
+  './app.js?v=9.5.0',
   './manifest.webmanifest',
   './favicon.svg',
   './icon-192.svg',
@@ -26,7 +26,7 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_VERSION).then(async (cache) => {
       await Promise.allSettled(
         CORE_SHELL_ASSETS.map((url) =>
-          fetch(url).then((res) => { if (res && res.ok) return cache.put(url, res); }).catch(() => {})
+          fetch(url, { cache: 'no-cache' }).then((res) => { if (res && res.ok) return cache.put(url, res); }).catch(() => {})
         )
       );
       await Promise.allSettled(
@@ -60,7 +60,19 @@ self.addEventListener('fetch', (event) => {
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
-  if (reqUrl.pathname.endsWith('.json') && !reqUrl.pathname.endsWith('.webmanifest')) {
+  const p = reqUrl.pathname;
+  const isNetworkFirst =
+    event.request.mode === 'navigate' ||
+    p.endsWith('/') ||
+    p.endsWith('.html') ||
+    p.endsWith('.css') ||
+    p.endsWith('app.js') ||
+    p.endsWith('.json') ||
+    p.endsWith('.webmanifest');
+
+  // Network-First for HTML/CSS/app.js/JSON so GitHub Pages updates appear immediately when online,
+  // while falling back cleanly to Cache Storage when offline!
+  if (isNetworkFirst) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
@@ -70,11 +82,12 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(event.request).then((cached) => cached || offlineFallbackResponse(event.request)))
+        .catch(() => caches.match(event.request, { ignoreSearch: true }).then((cached) => cached || offlineFallbackResponse(event.request)))
     );
     return;
   }
 
+  // Cache-First for heavy bundle (packs_bundle.js) & static images/icons
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)
