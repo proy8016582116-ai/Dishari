@@ -1,0 +1,96 @@
+{
+  "id": "./index.html",
+  "name": "দিশারী বাংলা (Dishari Bangla) — Pro Exam Portal",
+  "short_name": "দিশারী বাংলা",
+  "description": "পশ্চিমবঙ্গ সরকারি চাকরির (WB Gram Panchayat WBPRMS, WBCS, WBPSC Clerkship, Primary TET ও WBP) সম্পূর্ণ অফলাইন-রেডি দ্বিভাষিক CBT মক টেস্ট ও পাঠ্যবই পোর্টাল।",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#1d4ed8",
+  "lang": "bn-IN",
+  "dir": "ltr",
+  "categories": [
+    "education",
+    "books"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./assets/screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "দিশারী বাংলা — ড্যাশবোর্ড ও ১৫/১৫ WBPRMS পঞ্চায়েত মক হাব"
+    },
+    {
+      "src": "./assets/screenshot-mobile.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "দিশারী বাংলা — মোবাইল অফলাইন CBT মক টেস্ট"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "পঞ্চায়েত হাব (১৫ মক)",
+      "short_name": "পঞ্চায়েত",
+      "url": "./index.html#panchayat",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "পাঠ্যবই নোটস (৪৫ অধ্যায়)",
+      "short_name": "নোটস",
+      "url": "./index.html#notes",
+      "icons": [
+        {
+          "src": "./assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2346 @@
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'pb_pro_v6_state';
+  const CUSTOM_PACKS_KEY = 'pb_pro_v6_custom_packs';
+  const ACTIVE_CBT_KEY = 'pb_pro_v8_active_cbt';
+  const STATE_SCHEMA_VERSION = 2;
+  const MAX_IMPORT_BYTES = 2 * 1024 * 1024; // 2 MB per JSON import
+  const ALLOWED_HTML_TAGS = new Set([
+    'H1', 'H2', 'H3', 'H4', 'P', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY',
+    'TR', 'TH', 'TD', 'STRONG', 'EM', 'B', 'I', 'U', 'S', 'CODE', 'PRE',
+    'BLOCKQUOTE', 'BR', 'HR', 'DIV', 'SPAN'
+  ]);
+  const ALLOWED_HTML_ATTRS = new Set(['class', 'colspan', 'rowspan']);
+
+  const DEFAULT_GOALS = [
+    { id: 'g1', text: 'কমপক্ষে ১টি পূর্ণাঙ্গ নোটস অধ্যায় ও তার ৫-প্রশ্নের মিনি-কুইজ শেষ করা' },
+    { id: 'g2', text: '১টি ফুল-মার্ক বা বিষয়ভিত্তিক CBT মক টেস্ট দেওয়া ও ভুল বিশ্লেষণ করা' },
+    { id: 'g3', text: 'আজকের ২০টি বাছাইকৃত প্র্যাকটিস প্রশ্ন (Daily PYQ) সমাধান করা' },
+    { id: 'g4', text: 'ভোকাবুলারি ও বাগধারা ভান্ডার থেকে ২০টি নতুন শব্দ রিভিশন করা' },
+    { id: 'g5', text: 'বর্ণনামূলক হাব থেকে ১টি প্রতিবেদন/সারাংশ/বঙ্গানুবাদ অনুশীলন করা' }
+  ];
+
+  const SYLLABUS_DATA = {
+    'WB Gram Panchayat': {
+      pattern: 'লিখিত ৮৫ নম্বর (৯০ মিনিট, -০.২৫ নেগেটিভ) + ইন্টারভিউ ১৫ নম্বর (DLSC)',
+      topics: [
+        '৭৩তম সংবিধান সংশোধনী আইন, ১৯৯২ (ধারা ২৪৩–২৪৩O) ও কমিটিসমূহ',
+        'পশ্চিমবঙ্গ পঞ্চায়েত আইন, ১৯৭৩ (ত্রিস্তর, ধারা ১২ অনাস্থা, গ্রাম সংসদ/সভা)',
+        'গ্রাম পঞ্চায়েতের ৫টি উপ-সমিতি ও PS/ZP-র ১০টি স্থায়ী সমিতি',
+        'পঞ্চায়েত আর্থিক ব্যবস্থাপনা: OSR, GPMS, PFMS, eGramSwaraj, ১৫শ ও ১৬শ অর্থ কমিশন',
+        'কেন্দ্রীয় ও পশ্চিমবঙ্গ প্রকল্প (MGNREGA, PMAY-G, লক্ষ্মীর ভাণ্ডার, কন্যাশ্রী, কৃষক বন্ধু, পথশ্রী)',
+        'ইংরেজি (২৫): Unseen Passage, Preposition, Voice, Narration, Phrasal Verbs, Idioms',
+        'বাংলা (২৫): বোধপরীক্ষণ, সন্ধি, সমাস, কারক-বিভক্তি, শুদ্ধ বানান, বাগধারা, এক কথায় প্রকাশ',
+        'পাটিগণিত (২৫): শতকরা, লাভ-ক্ষতি, সুদ, সময়-কার্য, নল-চৌবাচ্চা, ট্রেন, নৌকা, পরিমিতি',
+        'কম্পিউটার, MS Excel, ই-টেন্ডার (EMD/SD), RTI ২০০৫ ও ১৫-নম্বরের ইন্টারভিউ'
+      ]
+    },
+    'WBCS Prelims & Mains': {
+      pattern: 'প্রিলিমস ২০০ নম্বর (২০০ প্রশ্ন, ২.৫ ঘণ্টা, -১/৩ নেগেটিভ)',
+      topics: [
+        'ইংরেজি কম্পোজিশন (২৫): Synonyms, Antonyms, Idioms, Prepositions, Voice, Narration',
+        'সাধারণ বিজ্ঞান (২৫): পদার্থবিদ্যা, রসায়ন, জীববিদ্যা ও ISRO প্রযুক্তি',
+        'ভারতের ইতিহাস ও জাতীয় আন্দোলন (৫০): প্রাচীন, মধ্যযুগ, বাংলার নবজাগরণ ও স্বাধীনতা সংগ্রাম',
+        'পশ্চিমবঙ্গ ও ভারতের ভূগোল (২৫): ২৩ জেলা, নদী-বাঁধ, জাতীয় উদ্যান, হিমালয় ও জলবায়ু',
+        'ভারতীয় সংবিধান ও অর্থনীতি (২৫): ধারা ১–৩৯৫, সংশোধনী, RBI মুদ্রানীতি, বাজেট ও GST',
+        'জেনারেল মেন্টাল অ্যাবিলিটি (২৫): রিজনিং, সিলজিজম, অঙ্ক, ঘড়ি, ক্যালেন্ডার',
+        'সাম্প্রতিক ঘটনাপ্রবাহ (২৫): জাতীয়-আন্তর্জাতিক পুরস্কার, প্রকল্প ও সূচক'
+      ]
+    },
+    'WBPSC Clerkship': {
+      pattern: 'পার্ট-১: ১০০ নম্বর (GS ৪০ + English ৩০ + Arithmetic ৩০, ৯০ মি, -০.২৫) | পার্ট-২: বর্ণনামূলক ১০০',
+      topics: [
+        'সাধারণ জ্ঞান (৪০): ইতিহাস, ভূগোল, সংবিধান, সাধারণ বিজ্ঞান ও পশ্চিমবঙ্গের প্রকল্প',
+        'ইংরেজি (৩০): Prepositions, Error Spotting, Voice, Narration, Vocab & Spelling',
+        'পাটিগণিত (৩০): মাধ্যমিক মানের অঙ্ক — অনুপাত, গড়, লাভ-ক্ষতি, সুদ, সময়-দূরত্ব, পরিমিতি',
+        'পার্ট-২ ইংরেজি বর্ণনামূলক (৫০): Report Writing, Précis ও Bengali-to-English Translation',
+        'পার্ট-২ বাংলা বর্ণনামূলক (৫০): প্রতিবেদন, সারাংশ ও English-to-Bengali বঙ্গানুবাদ'
+      ]
+    },
+    'Primary TET & CTET': {
+      pattern: '১৫০ নম্বর (১৫০ প্রশ্ন, ১৫০ মিনিট, কোনো নেগেটিভ মার্কিং নেই)',
+      topics: [
+        'শিশু বিকাশ ও শিক্ষাবিজ্ঞান (৩০): পিয়াজেঁ, ভাইগটস্কি, কোহলবার্গ, গার্ডনার, অন্তর্ভুক্তিমূলক শিক্ষা',
+        'শিক্ষানীতি ও আইন: RTE ২০০৯ (PTR, কর্মদিবস), NCF ২০০৫ ও NEP ২০২০ (৫+৩+৩+৪, PARAKH, NIPUN)',
+        'বাংলা (৩০): গদ্য ও পদ্য বোধপরীক্ষণ, ব্যাকরণ ও ভাষা শিক্ষণবিজ্ঞান',
+        'ইংরেজি (৩০): Prose & Poem Comprehension, Grammar & Language Pedagogy',
+        'গণিত (৩০): সংখ্যা তত্ত্ব, জ্যামিতি, পরিমিতি ও গণিত পেডাগজি',
+        'পরিবেশবিদ্যা (৩০): বাস্তুতন্ত্র, পশ্চিমবঙ্গের জীববৈচিত্র্য, দূষণ ও EVS পেডাগজি'
+      ]
+    },
+    'WBPSC School SI': {
+      pattern: 'লিখিত ১০০ প্রশ্ন (শিক্ষাবিজ্ঞান ৫০ + সাধারণ জ্ঞান, অঙ্ক ও ভাষা ৫০)',
+      topics: [
+        'শিক্ষাবিজ্ঞান ও মনোবিদ্যা: শিখন তত্ত্ব, প্রেষণা, বুদ্ধি, মূল্যায়ন (Formative/Summative)',
+        'ভারতীয় শিক্ষা কমিশন: উডের ডেসপ্যাচ, কোঠারি কমিশন, NPE ১৯৮৬, RTE ২০০৯ ও NEP ২০২০',
+        'বিদ্যালয় প্রশাসন ও পরিদর্শন: SMC, DISE/Banglar Shiksha, মিড-ডে মিল ও অন্তর্ভুক্তি',
+        'সাধারণ জ্ঞান, পাটিগণিত, ইংরেজি ও বাংলা ব্যাকরণ'
+      ]
+    },
+    'WBP & Kolkata Police': {
+      pattern: 'প্রিলিমস/ফাইনাল ৮৫–১০০ নম্বর (-০.২৫ নেগেটিভ) + PMT/PET + ইন্টারভিউ',
+      topics: [
+        'সাধারণ জ্ঞান ও সচেতনতা (২৫–৪০): ইতিহাস, ভূগোল, সংবিধান, সাধারণ বিজ্ঞান, নতুন ফৌজদারি আইন (BNS/BNSS/BSA)',
+        'প্রাথমিক গণিত (২০–৩০): পাটিগণিত ও পরিমিতির দ্রুত শর্টকাট',
+        'রিজনিং ও GI (২০–৩০): সিরিজ, কোডিং, ব্লাড রিলেশন, ডাইস, ঘড়ি, ক্যালেন্ডার, সিলজিজম',
+        'ইংরেজি (ফাইনাল মেইনস): ব্যাকরণ, ভোকাবুলারি ও Phrasal Verbs'
+      ]
+    },
+    'WBPSC Miscellaneous': {
+      pattern: 'প্রিলিমস ২০০ নম্বর (১০০ প্রশ্ন × ২: GS ৭৫ + পাটিগণিত ২৫, ৯০ মিনিট)',
+      topics: [
+        'সাধারণ বিজ্ঞান, ইতিহাস, ভূগোল, সংবিধান ও অর্থনীতি (৭৫ প্রশ্ন)',
+        'স্ট্যাটিক জিকে: শিল্প-সংস্কৃতি, শাস্ত্রীয় নৃত্য, বই-লেখক, পুরস্কার, খেলাধুলা ও আন্তর্জাতিক সদর দপ্তর',
+        'পাটিগণিত ও মানসিক দক্ষতা (২৫ প্রশ্ন)',
+        'মেইনস বর্ণনামূলক: বাংলা, ইংরেজি ও সাধারণ জ্ঞান (১৫০×৩)'
+      ]
+    },
+    'WBPSC IDO & ICDS': {
+      pattern: 'লিখিত ১০০ নম্বর (GS/পুষ্টি/শিল্প/বিজ্ঞান + পাটিগণিত + ইংরেজি/বাংলা)',
+      topics: [
+        'IDO স্পেশাল: MSME, গ্রামীণ ও কুটির শিল্প, পশ্চিমবঙ্গের শিল্প নীতি, পদার্থবিদ্যা ও পরিবেশ',
+        'ICDS স্পেশাল: নারী ও শিশুপুষ্টি, ভিটামিন, রোগ-টিকা, কন্যাশ্রী-রূপশ্রী-লক্ষ্মীর ভাণ্ডার',
+        'সাধারণ জ্ঞান, পাটিগণিত, রিজনিং ও ভাষা দক্ষতা'
+      ]
+    }
+  };
+
+  // ===== Global App State =====
+  const DB = {
+    packs: [],
+    notes: [],
+    noteMap: new Map(),
+    panchayatNotes: [],
+    mocks: [],
+    panchayatMocks: [],
+    questions: [],
+    qMap: new Map(),
+    subjectCounts: {},
+    sortedSubjects: [],
+    descriptive: [],
+    vocabVault: {
+      engSynAnt: [], engOneWord: [], engIdiomsPhrasal: [],
+      benBagdhara: [], benEkKothay: [], benSpelling: [], benAntonyms: []
+    },
+    totalVocab: 0,
+    vocabSearchIndex: {},
+    loadSource: 'manifest'
+  };
+
+  const SANITIZE_CACHE = new Map();
+
+  const UI = {
+    view: 'dashboard',
+    lang: 'bi', // 'bi' | 'bn' | 'en'
+    dailyIdx: 0,
+    dailyPool: [],
+    dailyAnswers: {},
+    noteExamFilter: 'ALL',
+    noteSearch: '',
+    activeNoteId: null,
+    noteFontPx: 16,
+    qbSubject: 'ALL',
+    qbDiff: 'ALL',
+    qbMode: 'ALL',
+    qbSearch: '',
+    qbPage: 1,
+    qbPerPage: 20,
+    qbAnswered: {},
+    qbChipsSig: '',
+    descTab: 'models',
+    descCat: 'ALL',
+    resFilter: 'ALL',
+    sylExam: 'WB Gram Panchayat'
+  };
+
+  let USER = loadUserState();
+  let CBT = null; // Active CBT Exam session
+
+  function stripUnsafeKeys(val) {
+    if (Array.isArray(val)) return val.map(stripUnsafeKeys);
+    if (val && typeof val === 'object') {
+      const clean = {};
+      Object.keys(val).forEach((k) => {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        clean[k] = stripUnsafeKeys(val[k]);
+      });
+      return clean;
+    }
+    return val;
+  }
+
+  function defaultUserState() {
+    return {
+      schemaVersion: STATE_SCHEMA_VERSION,
+      theme: 'light',
+      lang: 'bi',
+      noteFontPx: 16,
+      bookmarks: [],
+      wrongIds: [],
+      seenIds: [],
+      completedNotes: [],
+      syllabusDone: [],
+      goalsDone: [],
+      mockHistory: []
+    };
+  }
+
+  function migrateUserState(parsed) {
+    const safe = stripUnsafeKeys(parsed || {});
+    const base = defaultUserState();
+    const strArr = (a) => Array.isArray(a) ? Array.from(new Set(a.filter(x => typeof x === 'string'))) : [];
+    return {
+      schemaVersion: STATE_SCHEMA_VERSION,
+      theme: safe.theme === 'dark' ? 'dark' : base.theme,
+      lang: ['bi', 'bn', 'en'].includes(safe.lang) ? safe.lang : base.lang,
+      noteFontPx: (typeof safe.noteFontPx === 'number' && safe.noteFontPx >= 13 && safe.noteFontPx <= 22) ? safe.noteFontPx : 16,
+      bookmarks: strArr(safe.bookmarks),
+      wrongIds: strArr(safe.wrongIds),
+      seenIds: strArr(safe.seenIds),
+      completedNotes: strArr(safe.completedNotes),
+      syllabusDone: strArr(safe.syllabusDone),
+      goalsDone: strArr(safe.goalsDone),
+      mockHistory: Array.isArray(safe.mockHistory) ? safe.mockHistory.slice(0, 200) : []
+    };
+  }
+
+  function loadUserState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return migrateUserState(parsed);
+      }
+    } catch (e) {}
+    return defaultUserState();
+  }
+
+  function saveUserState() {
+    try {
+      USER.schemaVersion = STATE_SCHEMA_VERSION;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(USER));
+    } catch (e) {
+      toast('⚠️ ব্রাউজার স্টোরেজ পূর্ণ! পুরনো কাস্টম প্যাক মুছে ব্যাকআপ নিন।');
+    }
+    updateGlobalStats();
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // Strict DOM-allowlist HTML sanitizer for rich textbook notes & descriptive answers (XSS defense)
+  function sanitizeHtml(dirtyHtml) {
+    const raw = String(dirtyHtml == null ? '' : dirtyHtml);
+    if (typeof DOMParser === 'undefined') return esc(raw);
+    const parser = new DOMParser();
+    const doc = parser.parseFromString('<div>' + raw + '</div>', 'text/html');
+    const root = doc.body.firstElementChild;
+    if (!root) return '';
+
+    function cleanNode(node) {
+      if (node.nodeType === 3) return document.createTextNode(node.nodeValue || '');
+      if (node.nodeType !== 1) return document.createTextNode('');
+      const tag = node.tagName.toUpperCase();
+      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IFRAME' || tag === 'OBJECT' || tag === 'EMBED' || tag === 'SVG') {
+        return document.createTextNode('');
+      }
+      if (!ALLOWED_HTML_TAGS.has(tag)) {
+        const frag = document.createDocumentFragment();
+        Array.from(node.childNodes).forEach((ch) => frag.appendChild(cleanNode(ch)));
+        return frag;
+      }
+      const el = document.createElement(tag.toLowerCase());
+      Array.from(node.attributes || []).forEach((attr) => {
+        const name = attr.name.toLowerCase();
+        if (!ALLOWED_HTML_ATTRS.has(name)) return;
+        const val = String(attr.value || '').trim();
+        if (name === 'class') {
+          const safeClass = val.replace(/[^a-zA-Z0-9 _-]/g, '').trim();
+          if (safeClass) el.setAttribute('class', safeClass);
+        } else if (/^[0-9]{1,3}$/.test(val)) {
+          el.setAttribute(name, val);
+        }
+      });
+      Array.from(node.childNodes).forEach((ch) => el.appendChild(cleanNode(ch)));
+      return el;
+    }
+
+    const out = document.createElement('div');
+    Array.from(root.childNodes).forEach((ch) => out.appendChild(cleanNode(ch)));
+    // Automatically wrap every table in a scrollable container so mobile views never overflow sideways
+    Array.from(out.querySelectorAll('table')).forEach((tbl) => {
+      if (tbl.parentElement && tbl.parentElement.classList.contains('table-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+    return out.innerHTML;
+  }
+
+  function getCachedSafeHtml(cacheKey, rawHtml) {
+    if (SANITIZE_CACHE.has(cacheKey)) return SANITIZE_CACHE.get(cacheKey);
+    const cleaned = sanitizeHtml(rawHtml);
+    SANITIZE_CACHE.set(cacheKey, cleaned);
+    return cleaned;
+  }
+
+  function debounce(fn, waitMs) {
+    let timer = null;
+    return function (...args) {
+      clearTimeout(timer);
+      timer = setTimeout(() => fn.apply(this, args), waitMs);
+    };
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function syncBodyOverlayLock() {
+    const drawerOpen = document.getElementById('leftDrawer')?.classList.contains('open');
+    const cbtOpen = document.getElementById('cbtOverlay')?.classList.contains('active');
+    const resOpen = document.getElementById('resultOverlay')?.classList.contains('active');
+    const modalOpen = document.getElementById('submitModal')?.classList.contains('open');
+    document.body.classList.toggle('overlay-open', !!(drawerOpen || cbtOpen || resOpen || modalOpen));
+  }
+
+  // Escapes all text first, then restores strictly safe inline <u>...</u> and <code>...</code> tags
+  function renderSafeInlineText(str) {
+    return esc(str)
+      .replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/gi, '<u>$1</u>')
+      .replace(/&lt;code&gt;([\s\S]*?)&lt;\/code&gt;/gi, '<code>$1</code>');
+  }
+
+  function validatePackSchema(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+      return { ok: false, error: 'JSON রুট একটি অবজেক্ট হতে হবে।' };
+    }
+    const hasContent =
+      (Array.isArray(obj.questions) && obj.questions.length > 0) ||
+      (Array.isArray(obj.notes) && obj.notes.length > 0) ||
+      (Array.isArray(obj.mocks) && obj.mocks.length > 0) ||
+      (Array.isArray(obj.descriptive) && obj.descriptive.length > 0) ||
+      (obj.vocabVault && typeof obj.vocabVault === 'object');
+    if (!hasContent) {
+      return { ok: false, error: 'প্যাকে কোনো বৈধ questions, notes, mocks বা vocabVault ডেটা নেই।' };
+    }
+    if (Array.isArray(obj.questions)) {
+      for (let i = 0; i < obj.questions.length; i++) {
+        const q = obj.questions[i];
+        if (!q || typeof q.id !== 'string' || (!q.qBn && !q.qEn) || !Array.isArray(q.options) || q.options.length !== 4 || typeof q.ans !== 'number' || q.ans < 0 || q.ans > 3) {
+          return { ok: false, error: 'প্রশ্ন #' + (i + 1) + '-এর ফরম্যাট অসম্পূর্ণ বা অবৈধ।' };
+        }
+      }
+    }
+    return { ok: true };
+  }
+
+  function validateBackupSchema(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+      return { ok: false, error: 'ব্যাকআপ ফাইলটি সঠিক JSON অবজেক্ট নয়।' };
+    }
+    const expectedKeys = ['bookmarks', 'wrongIds', 'seenIds', 'completedNotes', 'mockHistory'];
+    const present = expectedKeys.filter((k) => k in obj);
+    if (present.length < 2) {
+      return { ok: false, error: 'এটি বৈধ দিশারী বাংলা (Dishari Bangla) প্রোগ্রেস ব্যাকআপ ফাইল নয়।' };
+    }
+    return { ok: true };
+  }
+
+  // ===== Smart Zero-Double-Download Pack Loader (Single Bundle + Incremental Manifest Diff) =====
+  async function loadAllPacks() {
+    let packs = [];
+    const hasBundle = Array.isArray(window.PB_BUNDLED_PACKS) && window.PB_BUNDLED_PACKS.length > 0;
+    const bundledNames = new Set(Array.isArray(window.PB_BUNDLED_FILENAMES) ? window.PB_BUNDLED_FILENAMES : []);
+
+    if (hasBundle) {
+      packs = window.PB_BUNDLED_PACKS.slice();
+      DB.loadSource = window.location.protocol === 'file:'
+        ? 'Offline Bundle (data/packs_bundle.js)'
+        : 'Single-Request Bundle (Zero Double-Download)';
+    }
+
+    // On HTTP/HTTPS, check lightweight manifest.json (~0.8 KB) ONLY to fetch any newly added extra packs
+    if (window.location.protocol !== 'file:') {
+      try {
+        const mRes = await fetch('./data/manifest.json', { cache: 'no-cache' });
+        if (mRes.ok) {
+          const manifest = await mRes.json();
+          const manifestList = Array.isArray(manifest.packs) ? manifest.packs : [];
+          const missingFiles = hasBundle && bundledNames.size > 0
+            ? manifestList.filter((fname) => !bundledNames.has(fname))
+            : manifestList;
+
+          if (missingFiles.length > 0) {
+            const fetched = await Promise.all(
+              missingFiles.map(async (fname) => {
+                const r = await fetch('./data/' + fname, { cache: 'no-cache' });
+                if (!r.ok) throw new Error('Failed ' + fname);
+                return r.json();
+              })
+            );
+            packs = hasBundle ? packs.concat(fetched) : fetched;
+            DB.loadSource = hasBundle
+              ? 'Bundle + ' + fetched.length + ' New Manifest Pack(s)'
+              : 'GitHub Pages / HTTP (data/manifest.json)';
+          }
+        }
+      } catch (err) {
+        if (!hasBundle) console.warn('Manifest fetch failed:', err);
+      }
+    }
+
+    // Merge user-imported custom packs from localStorage
+    try {
+      const customRaw = localStorage.getItem(CUSTOM_PACKS_KEY);
+      if (customRaw) {
+        const customPacks = JSON.parse(customRaw);
+        if (Array.isArray(customPacks)) {
+          packs = packs.concat(customPacks);
+        }
+      }
+    } catch (e) {}
+
+    ingestPacks(packs);
+  }
+
+  function ingestPacks(packs) {
+    DB.packs = [];
+    DB.notes = [];
+    DB.noteMap.clear();
+    DB.panchayatNotes = [];
+    DB.mocks = [];
+    DB.panchayatMocks = [];
+    DB.questions = [];
+    DB.qMap.clear();
+    DB.subjectCounts = {};
+    DB.sortedSubjects = [];
+    DB.descriptive = [];
+    DB.vocabVault = {
+      engSynAnt: [], engOneWord: [], engIdiomsPhrasal: [],
+      benBagdhara: [], benEkKothay: [], benSpelling: [], benAntonyms: []
+    };
+    DB.totalVocab = 0;
+    DB.vocabSearchIndex = {};
+    SANITIZE_CACHE.clear();
+    UI.qbChipsSig = '';
+
+    const seenNoteIds = new Set();
+    const seenMockIds = new Set();
+    const seenDescIds = new Set();
+
+    packs.forEach((p, idx) => {
+      if (!p || typeof p !== 'object') return;
+      DB.packs.push({
+        packId: p.packId || ('PACK-' + (idx + 1)),
+        packTitle: p.packTitle || 'Content Pack ' + (idx + 1),
+        exam: p.exam || 'All Exams',
+        notesCount: (p.notes || []).length,
+        mocksCount: (p.mocks || []).length,
+        questionsCount: (p.questions || []).length,
+        descCount: (p.descriptive || []).length,
+        vocabCount: p.vocabVault ? Object.values(p.vocabVault).reduce((a, b) => a + b.length, 0) : 0
+      });
+
+      (p.notes || []).forEach(n => {
+        if (!seenNoteIds.has(n.id)) {
+          seenNoteIds.add(n.id);
+          DB.notes.push(n);
+        }
+      });
+
+      (p.mocks || []).forEach(m => {
+        if (!seenMockIds.has(m.id)) {
+          seenMockIds.add(m.id);
+          DB.mocks.push(m);
+        }
+      });
+
+      (p.questions || []).forEach(q => {
+        if (!DB.qMap.has(q.id)) {
+          DB.qMap.set(q.id, q);
+          DB.questions.push(q);
+        }
+      });
+
+      (p.descriptive || []).forEach(d => {
+        if (!seenDescIds.has(d.id)) {
+          seenDescIds.add(d.id);
+          DB.descriptive.push(d);
+        }
+      });
+
+      if (p.vocabVault) {
+        Object.keys(DB.vocabVault).forEach(k => {
+          if (Array.isArray(p.vocabVault[k])) {
+            DB.vocabVault[k] = DB.vocabVault[k].concat(p.vocabVault[k]);
+          }
+        });
+      }
+    });
+
+    // Build deterministic 20-question Daily Practice Pool rotated by today's date
+    const daySeed = Math.floor(Date.now() / 86400000);
+    const total = DB.questions.length;
+    UI.dailyPool = [];
+    if (total > 0) {
+      const step = Math.max(1, Math.floor(total / 20));
+      for (let i = 0; i < Math.min(20, total); i++) {
+        UI.dailyPool.push(DB.questions[(daySeed * 7 + i * step) % total]);
+      }
+    }
+    // Precompute fast lookup maps, subject counts, and lowercase search indexes ONCE
+    DB.notes.forEach((n) => {
+      DB.noteMap.set(n.id, n);
+      const plain = String(n.content || '').replace(/<[^>]+>/g, ' ');
+      n._searchText = ((n.title || '') + ' ' + (n.subtitle || '') + ' ' + plain).toLowerCase();
+      if ((n.examTags || []).includes('Panchayat')) DB.panchayatNotes.push(n);
+    });
+    DB.panchayatMocks = DB.mocks.filter((m) => m.exam === 'Panchayat');
+    DB.questions.forEach((q) => {
+      DB.subjectCounts[q.subject] = (DB.subjectCounts[q.subject] || 0) + 1;
+      q._searchText = ((q.qBn || '') + ' ' + (q.qEn || '') + ' ' + (q.topic || '') + ' ' + (q.expBn || '') + ' ' + (q.expEn || '')).toLowerCase();
+    });
+    DB.sortedSubjects = Object.entries(DB.subjectCounts).sort((a, b) => b[1] - a[1]);
+    Object.keys(DB.vocabVault).forEach((cat) => {
+      const rows = DB.vocabVault[cat] || [];
+      DB.totalVocab += rows.length;
+      DB.vocabSearchIndex[cat] = rows.map((r) => Object.values(r).join(' ').toLowerCase());
+    });
+    if (!UI.activeNoteId && DB.notes.length > 0) {
+      UI.activeNoteId = DB.notes[0].id;
+    } else if (UI.activeNoteId && !DB.noteMap.has(UI.activeNoteId) && DB.notes.length > 0) {
+      UI.activeNoteId = DB.notes[0].id;
+    }
+  }
+
+  // ===== Navigation & Left Drawer =====
+  function openDrawer() {
+    const drawer = document.getElementById('leftDrawer');
+    const btn = document.getElementById('hamburgerBtn');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    document.getElementById('drawerBackdrop').classList.add('open');
+    syncBodyOverlayLock();
+  }
+  function closeDrawer() {
+    const drawer = document.getElementById('leftDrawer');
+    const btn = document.getElementById('hamburgerBtn');
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.getElementById('drawerBackdrop').classList.remove('open');
+    syncBodyOverlayLock();
+  }
+
+  const VALID_VIEWS = ['dashboard', 'panchayat', 'mocks', 'notes', 'qbank', 'descriptive', 'syllabus', 'progress', 'packs'];
+
+  function switchView(viewName, opts = {}) {
+    if (!VALID_VIEWS.includes(viewName)) viewName = 'dashboard';
+    // Ensure result overlay closes if user navigates home/tab via header
+    const ro = document.getElementById('resultOverlay');
+    if (ro && ro.classList.contains('active')) {
+      ro.classList.remove('active');
+      document.body.classList.remove('result-open');
+    }
+    UI.view = viewName;
+    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById('view-' + viewName);
+    if (target) target.classList.add('active');
+    document.querySelectorAll('#drawerNav .nav-item').forEach(b => {
+      const act = b.dataset.view === viewName;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-current', act ? 'page' : 'false');
+    });
+    if (!opts.fromHistory && window.location.hash !== '#' + viewName) {
+      try {
+        history.pushState({ view: viewName }, '', '#' + viewName);
+      } catch (e) {}
+    }
+    closeDrawer();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    if (viewName === 'dashboard') renderDashboard();
+    else if (viewName === 'panchayat') renderPanchayatHub();
+    else if (viewName === 'mocks') renderMocksHub();
+    else if (viewName === 'notes') renderNotesView();
+    else if (viewName === 'qbank') renderQBankView();
+    else if (viewName === 'descriptive') renderDescriptiveView();
+    else if (viewName === 'syllabus') renderSyllabusView();
+    else if (viewName === 'progress') renderProgressView();
+    else if (viewName === 'packs') renderPacksView();
+  }
+
+  // ===== Bilingual Question Renderer Helper =====
+  function getQTitleHtml(q) {
+    const bn = q.qBn || '';
+    const en = q.qEn || '';
+    if (UI.lang === 'bn') return `<div class="q-text-bn">${renderSafeInlineText(bn || en)}</div>`;
+    if (UI.lang === 'en') return `<div class="q-text-bn">${renderSafeInlineText(en || bn)}</div>`;
+    if (bn && en && bn !== en) {
+      return `<div class="q-text-bn">${renderSafeInlineText(bn)}</div><div class="q-text-en">${renderSafeInlineText(en)}</div>`;
+    }
+    return `<div class="q-text-bn">${renderSafeInlineText(bn || en)}</div>`;
+  }
+
+  function getOptText(q, idx) {
+    const bn = (q.optionsBn && q.optionsBn[idx]) || (q.options && q.options[idx]) || '';
+    const en = (q.optionsEn && q.optionsEn[idx]) || (q.options && q.options[idx]) || '';
+    if (UI.lang === 'bn') return bn || en;
+    if (UI.lang === 'en') return en || bn;
+    if (bn && en && bn !== en) return bn + ' / ' + en;
+    return bn || en;
+  }
+
+  function getExpHtml(q) {
+    const bn = q.expBn || '';
+    const en = q.expEn || '';
+    if (UI.lang === 'bn') return `<div><strong>ব্যাখ্যা:</strong> ${esc(bn || en)}</div>`;
+    if (UI.lang === 'en') return `<div><strong>Explanation:</strong> ${esc(en || bn)}</div>`;
+    return `<div><strong>ব্যাখ্যা:</strong> ${esc(bn)}</div>` +
+      (en && en !== bn ? `<div style="margin-top:5px;color:var(--muted);"><strong>Explanation:</strong> ${esc(en)}</div>` : '');
+  }
+
+  // ===== Global KPI & Badge Sync =====
+  function updateGlobalStats() {
+    const totalQs = DB.questions.length;
+    const totalNotes = DB.notes.length;
+    const totalVocab = DB.totalVocab;
+    const validDoneNotes = USER.completedNotes.filter(id => DB.noteMap.has(id)).length;
+    const mocksTaken = USER.mockHistory.length;
+    const avgAcc = mocksTaken
+      ? Math.round(USER.mockHistory.reduce((s, h) => s + (h.accuracy || 0), 0) / mocksTaken)
+      : 0;
+
+    const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    setTxt('dsQs', totalQs);
+    setTxt('dsMocks', mocksTaken);
+    setTxt('dsAcc', avgAcc + '%');
+    setTxt('nbMocks', DB.mocks.length + ' সেট');
+    setTxt('nbPanchayat', DB.panchayatMocks.length + ' ফুল মক');
+    setTxt('nbNotes', totalNotes + ' অধ্যায়');
+    setTxt('nbQbank', totalQs + '+');
+    setTxt('nbVocab', totalVocab + DB.descriptive.length);
+    setTxt('nbPacks', DB.packs.length + ' প্যাক');
+
+    setTxt('kpiQs', totalQs);
+    setTxt('kpiNotes', validDoneNotes + ' / ' + totalNotes);
+    setTxt('kpiMocks', mocksTaken);
+    setTxt('kpiAccSub', 'গড় সঠিকতা: ' + avgAcc + '%');
+    setTxt('kpiVocab', totalVocab + DB.descriptive.length);
+    setTxt('wrongCountSpan', USER.wrongIds.length);
+  }
+
+  // ===== Countdown to Next Sunday 8:00 PM IST =====
+  function updateCountdown(force) {
+    if (!force && (document.hidden || UI.view !== 'dashboard' || CBT)) return;
+    const now = new Date();
+    const target = new Date(now);
+    const day = now.getDay(); // 0 = Sun
+    let daysUntil = (7 - day) % 7;
+    target.setDate(now.getDate() + daysUntil);
+    target.setHours(20, 0, 0, 0);
+    if (target <= now) target.setDate(target.getDate() + 7);
+
+    const diff = Math.max(0, Math.floor((target - now) / 1000));
+    const d = Math.floor(diff / 86400);
+    const h = Math.floor((diff % 86400) / 3600);
+    const m = Math.floor((diff % 3600) / 60);
+    const s = diff % 60;
+    const pad = n => String(n).padStart(2, '0');
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = pad(v); };
+    set('cdD', d); set('cdH', h); set('cdM', m); set('cdS', s);
+  }
+
+  // ===== 1. DASHBOARD RENDERER =====
+  function renderDashboard() {
+    updateGlobalStats();
+
+    // Quick-Launch Full Mocks
+    const qmHost = document.getElementById('dashQuickMocks');
+    qmHost.innerHTML = DB.mocks.map(m => `
+      <div style="border:1px solid var(--border);border-radius:12px;padding:13px;background:var(--surface-2);display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <span class="badge badge-blue">${esc(m.exam)}</span>
+            <span class="badge badge-green">${m.totalQuestions} প্রশ্ন · ${m.durationMin} মি.</span>
+          </div>
+          <div style="font-weight:700;font-size:0.93rem;">${esc(m.title)}</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-start-mock="${esc(m.id)}">▶️ CBT মক শুরু করো</button>
+      </div>
+    `).join('');
+
+    // Daily PYQ Widget
+    renderDailyQuestion();
+
+    // Daily Goals Checklist + SVG Ring
+    const doneCnt = USER.goalsDone.filter(id => DEFAULT_GOALS.some(g => g.id === id)).length;
+    const pct = Math.round((doneCnt / DEFAULT_GOALS.length) * 100);
+    const ring = document.getElementById('goalRing');
+    const rText = document.getElementById('goalRingText');
+    const gBadge = document.getElementById('goalPctBadge');
+    if (ring) ring.setAttribute('stroke-dashoffset', String(201 - (201 * pct / 100)));
+    if (rText) rText.textContent = pct + '%';
+    if (gBadge) gBadge.textContent = doneCnt + '/' + DEFAULT_GOALS.length;
+
+    document.getElementById('dailyGoalsList').innerHTML = DEFAULT_GOALS.map(g => {
+      const checked = USER.goalsDone.includes(g.id);
+      return `<label style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;font-size:0.86rem;${checked ? 'text-decoration:line-through;opacity:0.72;' : ''}">
+        <input type="checkbox" data-goal-id="${g.id}" ${checked ? 'checked' : ''} style="margin-top:3px;" />
+        <span>${esc(g.text)}</span>
+      </label>`;
+    }).join('');
+
+    // Packs Status
+    document.getElementById('dashPacksStatus').innerHTML = DB.packs.map((p, i) => `
+      <div style="padding:8px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div><strong>প্যাক ${i + 1}:</strong> ${esc(p.exam)}</div>
+        <span class="badge badge-green">${p.questionsCount} Q · ${p.notesCount} নোটস</span>
+      </div>
+    `).join('');
+
+    // Recent Mocks
+    const rmHost = document.getElementById('dashRecentMocks');
+    if (!USER.mockHistory.length) {
+      rmHost.innerHTML = 'এখনও কোনো মক টেস্ট দেওয়া হয়নি। ওপর থেকে একটি ফুল মক টেস্ট শুরু করো!';
+    } else {
+      rmHost.innerHTML = USER.mockHistory.slice(0, 5).map((h, idx) => `
+        <div style="padding:9px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-weight:700;color:var(--text);font-size:0.86rem;">${esc(h.title)}</div>
+            <div style="font-size:0.76rem;color:var(--muted);">${esc(h.date)} · স্কোর: <strong>${h.score}/${h.total}</strong> · সঠিকতা ${h.accuracy}%</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-open-history="${idx}">দেখো</button>
+        </div>
+      `).join('');
+    }
+  }
+
+  function renderDailyQuestion() {
+    const host = document.getElementById('dailyQuestionHost');
+    const idxEl = document.getElementById('dailyIdx');
+    if (!UI.dailyPool.length) { host.innerHTML = 'প্রশ্ন লোড হচ্ছে...'; return; }
+    const q = UI.dailyPool[UI.dailyIdx];
+    idxEl.textContent = (UI.dailyIdx + 1) + ' / ' + UI.dailyPool.length;
+    const chosen = UI.dailyAnswers[q.id];
+    const isBm = USER.bookmarks.includes(q.id);
+    const keys = ['A', 'B', 'C', 'D'];
+
+    host.innerHTML = `
+      <div class="q-meta">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="badge badge-blue">${esc(q.subject)}</span>
+          <span class="badge badge-purple">${esc(q.topic || '')}</span>
+          <span class="badge badge-warn">${esc(q.difficulty || 'Moderate')}</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-bm-q="${esc(q.id)}">${isBm ? '★ বুকমার্ক করা' : '☆ বুকমার্ক'}</button>
+      </div>
+      ${q.passage ? `<div class="q-passage">${esc(q.passage)}</div>` : ''}
+      ${getQTitleHtml(q)}
+      <div class="opt-list">
+        ${[0,1,2,3].map(i => {
+          let cls = 'opt-btn';
+          if (chosen !== undefined) {
+            if (i === q.ans) cls += ' correct';
+            else if (i === chosen) cls += ' wrong';
+          }
+          return `<button type="button" class="${cls}" data-daily-opt="${i}" data-qid="${esc(q.id)}">
+            <span class="opt-key">${keys[i]}</span>
+            <span>${esc(getOptText(q, i))}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      ${chosen !== undefined ? `<div class="exp-box">${getExpHtml(q)}</div>` : ''}
+    `;
+  }
+
+  // ===== 2. PANCHAYAT MEGA HUB =====
+  function renderPanchayatHub() {
+    const pMocks = DB.panchayatMocks;
+    document.getElementById('panchayatMocksGrid').innerHTML = pMocks.map(m => `
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="badge badge-blue">WBPRMS Official Pattern</span>
+            <span class="badge badge-green">${m.totalQuestions} প্রশ্ন · ${m.durationMin} মি.</span>
+          </div>
+          <h3 style="margin:0 0 8px;font-size:1.02rem;">${esc(m.title)}</h3>
+          <div style="font-size:0.83rem;color:var(--muted);">
+            ${(m.sections || []).map(s => `${s.name} (${s.count})`).join(' · ')}
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" data-start-mock="${esc(m.id)}">▶️ ফুল মক টেস্ট শুরু করো</button>
+      </div>
+    `).join('');
+
+    const drills = [
+      { title: 'পঞ্চায়েত আইন ও অর্থনীতি', subj: 'Panchayat', icon: '🏛️', desc: '৭৩তম সংশোধনী, ১৯৭৩ আইন, GPMS, প্রকল্প' },
+      { title: 'নির্মাণ সহায়ক (Civil Engg)', subj: 'Civil Engineering', icon: '🏗️', desc: 'কনক্রিট, সার্ভেয়িং, হাইওয়ে ও IS 10500' },
+      { title: 'অ্যাকাউন্টস ও ইন্টারভিউ', subj: 'Accounting,Interview', icon: '📒', desc: 'ডাবল এন্ট্রি, BRS, GST TDS ও DLSC' },
+      { title: 'পঞ্চায়েত বাংলা ব্যাকরণ', subj: 'Bengali', icon: '✍️', desc: 'সন্ধি, সমাস, কারক, বানান ও বাগধারা' },
+      { title: 'পঞ্চায়েত ইংরেজি মাস্টারি', subj: 'English', icon: '🔤', desc: 'Passage, Error, Voice, Narration, Vocab' },
+      { title: 'পঞ্চায়েত পাটিগণিত স্পেশাল', subj: 'Arithmetic', icon: '🧮', desc: 'যাচাইকৃত অঙ্ক ও শর্টকাট সমাধান' },
+      { title: 'কম্পিউটার, Excel ও RTI', subj: 'Computer,Office Procedure', icon: '💻', desc: 'VLOOKUP, e-Tender EMD ও RTI ২০০৫' },
+      { title: 'মিশ্র ২৫-প্রশ্নের স্পিড টেস্ট', subj: 'ALL', icon: '⚡', desc: 'যেকোনো ২৫টি বাছাইকৃত প্রশ্ন (২০ মি.)' }
+    ];
+    document.getElementById('panchayatDrillsGrid').innerHTML = drills.map(d => `
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-size:1.4rem;margin-bottom:4px;">${d.icon}</div>
+          <div style="font-weight:800;font-size:0.95rem;margin-bottom:4px;">${esc(d.title)}</div>
+          <div style="font-size:0.8rem;color:var(--muted);">${esc(d.desc)}</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" data-start-drill="${esc(d.subj)}" data-drill-title="${esc(d.title)}">⚡ প্র্যাকটিস শুরু</button>
+      </div>
+    `).join('');
+
+    const pNotes = DB.panchayatNotes;
+    document.getElementById('panchayatNotesGrid').innerHTML = pNotes.map(n => {
+      const done = USER.completedNotes.includes(n.id);
+      return `
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;">
+              <span class="badge badge-purple">${esc(n.subject)}</span>
+              ${done ? '<span class="badge badge-green">✓ পড়া হয়েছে</span>' : `<span class="badge badge-blue">${esc(n.readTime || '২০ মি.')}</span>`}
+            </div>
+            <div style="font-weight:800;font-size:0.94rem;margin-bottom:4px;">${esc(n.title)}</div>
+            <div style="font-size:0.8rem;color:var(--muted);">${esc(n.subtitle || '')}</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-open-note="${esc(n.id)}">📖 অধ্যায় পড়ো ও মিনি-কুইজ দাও</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ===== 3. MOCKS HUB =====
+  function renderMocksHub() {
+    document.getElementById('allMocksGrid').innerHTML = DB.mocks.map(m => `
+      <div class="card" style="background:var(--surface-2);display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="badge badge-blue">${esc(m.exam)}</span>
+            <span class="badge badge-green">${m.totalQuestions} প্রশ্ন · ${m.durationMin} মি.</span>
+            <span class="badge badge-warn">-${m.negativeMarking} নেগেটিভ</span>
+          </div>
+          <div style="font-weight:800;font-size:0.97rem;margin-bottom:6px;">${esc(m.title)}</div>
+          <div style="font-size:0.81rem;color:var(--muted);">
+            ${(m.sections || []).map(s => `${s.name}: ${s.count}`).join(' | ')}
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" data-start-mock="${esc(m.id)}">▶️ মক টেস্ট শুরু করো</button>
+      </div>
+    `).join('');
+
+    // Populate custom builder subjects safely (prevents stale empty value after custom pack removal)
+    const cbSubj = document.getElementById('cbSubject');
+    const prevVal = cbSubj.value;
+    cbSubj.innerHTML = `<option value="ALL">সব বিষয় (মোট ${DB.questions.length} প্রশ্ন)</option>` +
+      DB.sortedSubjects.map(([s, c]) =>
+        `<option value="${esc(s)}">${esc(s)} (${c} প্রশ্ন)</option>`
+      ).join('');
+    cbSubj.value = (prevVal && (prevVal === 'ALL' || DB.subjectCounts[prevVal])) ? prevVal : 'ALL';
+
+    document.getElementById('subjectMocksGrid').innerHTML = DB.sortedSubjects
+      .map(([s, c]) => `
+        <div class="card" style="background:var(--surface-2);display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+          <div>
+            <span class="badge badge-purple">${c} যাচাইকৃত প্রশ্ন</span>
+            <div style="font-weight:800;margin-top:6px;">${esc(s)}</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-start-subj-mock="${esc(s)}">▶️ ${Math.min(25, c)} প্রশ্নের মক দাও</button>
+        </div>
+      `).join('');
+  }
+
+  // ===== 4. FULL NOTES VAULT (21 CHAPTERS) =====
+  function renderNotesView() {
+    const exams = ['ALL', 'Panchayat', 'WBCS', 'Clerkship', 'TET', 'School SI', 'WBP', 'Nirman Sahayak'];
+    document.getElementById('noteExamChips').innerHTML = exams.map(ex =>
+      `<button type="button" class="chip ${UI.noteExamFilter === ex ? 'active' : ''}" data-note-exam="${esc(ex)}">${ex === 'ALL' ? 'সকল পরীক্ষা' : esc(ex)}</button>`
+    ).join('');
+
+    const term = UI.noteSearch.trim().toLowerCase();
+    const filtered = DB.notes.filter(n => {
+      const okEx = UI.noteExamFilter === 'ALL' || (n.examTags || []).includes(UI.noteExamFilter);
+      const okSearch = !term || (n._searchText || '').includes(term);
+      return okEx && okSearch;
+    });
+
+    document.getElementById('tocCount').textContent = filtered.length;
+    const doneCnt = USER.completedNotes.filter(id => DB.noteMap.has(id)).length;
+    document.getElementById('tocDoneBadge').textContent = doneCnt + '/' + DB.notes.length + ' সম্পন্ন';
+    const pct = DB.notes.length ? Math.round((doneCnt / DB.notes.length) * 100) : 0;
+    document.getElementById('tocProgFill').style.width = pct + '%';
+
+    // Group by module
+    const grouped = new Map();
+    filtered.forEach(n => {
+      const mod = n.module || 'অন্যান্য অধ্যায়';
+      if (!grouped.has(mod)) grouped.set(mod, []);
+      grouped.get(mod).push(n);
+    });
+
+    if (filtered.length && !filtered.some(n => n.id === UI.activeNoteId)) {
+      UI.activeNoteId = filtered[0].id;
+    }
+
+    const tocHost = document.getElementById('notesTocList');
+    if (!filtered.length) {
+      tocHost.innerHTML = '<div style="color:var(--muted);font-size:0.86rem;padding:10px;">কোনো অধ্যায় মেলেনি।</div>';
+      renderActiveNote(null);
+      return;
+    }
+
+    let html = '';
+    grouped.forEach((items, mod) => {
+      html += `<div class="toc-mod">${esc(mod)}</div>`;
+      items.forEach(n => {
+        const isAct = n.id === UI.activeNoteId;
+        const isDone = USER.completedNotes.includes(n.id);
+        html += `<button type="button" class="toc-item ${isAct ? 'active' : ''}" data-select-note="${esc(n.id)}">
+          <span>${isDone ? '✅' : '📘'}</span>
+          <span>${esc(n.title)}</span>
+        </button>`;
+      });
+    });
+    tocHost.innerHTML = html;
+
+    const curNote = filtered.find(n => n.id === UI.activeNoteId) || filtered[0];
+    renderActiveNote(curNote);
+  }
+
+  function renderActiveNote(note) {
+    const host = document.getElementById('noteReaderHost');
+    if (!note) {
+      host.innerHTML = '<div style="color:var(--muted);">বামদিক থেকে যেকোনো একটি অধ্যায় নির্বাচন করো।</div>';
+      return;
+    }
+    UI.activeNoteId = note.id;
+    const idx = DB.notes.findIndex(n => n.id === note.id);
+    const prevNote = idx > 0 ? DB.notes[idx - 1] : null;
+    const nextNote = idx < DB.notes.length - 1 ? DB.notes[idx + 1] : null;
+    const isDone = USER.completedNotes.includes(note.id);
+    const keys = ['A', 'B', 'C', 'D'];
+
+    const miniQuizHtml = (note.miniQuiz && note.miniQuiz.length) ? `
+      <div style="margin-top:28px;padding-top:18px;border-top:2px solid var(--border);" class="no-print">
+        <h2 style="margin:0 0 12px;color:var(--accent);">✅ অধ্যায়-ভিত্তিক সেল্ফ-চেক কুইজ (${note.miniQuiz.length}টি কঠিন প্রশ্ন)</h2>
+        ${note.miniQuiz.map((mq, qi) => {
+          const chosen = UI.qbAnswered[mq.id];
+          return `<div class="q-card" id="mq-card-${esc(mq.id)}">
+            <div class="q-meta">
+              <span class="badge badge-purple">প্রশ্ন ${qi + 1} · ${esc(mq.topic || '')}</span>
+              <span class="badge badge-warn">${esc(mq.difficulty || 'Hard')}</span>
+            </div>
+            ${getQTitleHtml(mq)}
+            <div class="opt-list">
+              ${[0,1,2,3].map(oi => {
+                let cls = 'opt-btn';
+                if (chosen !== undefined) {
+                  if (oi === mq.ans) cls += ' correct';
+                  else if (oi === chosen) cls += ' wrong';
+                }
+                return `<button type="button" class="${cls}" data-note-mq-opt="${oi}" data-qid="${esc(mq.id)}">
+                  <span class="opt-key">${keys[oi]}</span>
+                  <span>${esc(getOptText(mq, oi))}</span>
+                </button>`;
+              }).join('')}
+            </div>
+            ${chosen !== undefined ? `<div class="exp-box">${getExpHtml(mq)}</div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    ` : '';
+
+    host.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="badge badge-blue">${esc(note.module || '')}</span>
+            <span class="badge badge-purple">${esc(note.subject || '')}</span>
+            <span class="badge badge-green">⏱️ ${esc(note.readTime || '২০ মিনিট')}</span>
+          </div>
+          <h1 style="margin:0 0 6px;font-size:1.38rem;line-height:1.3;">${esc(note.title)}</h1>
+          <div style="font-size:0.9rem;color:var(--muted);">${esc(note.subtitle || '')}</div>
+        </div>
+        <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="noteFontDec">A-</button>
+          <button type="button" class="btn btn-outline btn-sm" id="noteFontInc">A+</button>
+          <button type="button" class="btn ${isDone ? 'btn-accent' : 'btn-outline'} btn-sm" data-toggle-note-done="${esc(note.id)}">${isDone ? '✅ পড়া সম্পন্ন' : '☑️ সম্পন্ন চিহ্ন দাও'}</button>
+          <button type="button" class="btn btn-outline btn-sm" id="notePrintBtn">🖨️ প্রিন্ট</button>
+        </div>
+      </div>
+
+      <div class="note-body" style="--note-fs:${UI.noteFontPx}px;">
+        ${getCachedSafeHtml('note:' + note.id, note.content)}
+      </div>
+
+      ${miniQuizHtml}
+
+      <div class="no-print" style="display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;">
+        ${prevNote ? `<button type="button" class="btn btn-outline btn-sm" data-select-note="${esc(prevNote.id)}">◀ পূর্ববর্তী অধ্যায়</button>` : '<span></span>'}
+        ${nextNote ? `<button type="button" class="btn btn-primary btn-sm" data-select-note="${esc(nextNote.id)}">পরবর্তী অধ্যায় ▶</button>` : '<span></span>'}
+      </div>
+    `;
+  }
+
+  // ===== 5. QUESTION BANK (610+) =====
+  function getFilteredQuestions() {
+    const term = UI.qbSearch.trim().toLowerCase();
+    return DB.questions.filter(q => {
+      if (UI.qbSubject !== 'ALL' && q.subject !== UI.qbSubject) return false;
+      if (UI.qbDiff !== 'ALL' && q.difficulty !== UI.qbDiff) return false;
+      if (UI.qbMode === 'BOOKMARK' && !USER.bookmarks.includes(q.id)) return false;
+      if (UI.qbMode === 'WRONG' && !USER.wrongIds.includes(q.id)) return false;
+      if (term && !(q._searchText || '').includes(term)) return false;
+      return true;
+    });
+  }
+
+  function renderQBankView() {
+    document.getElementById('qbTotalBadge').textContent = DB.questions.length;
+    const chipsHost = document.getElementById('qbSubjectChips');
+    const chipsSig = DB.questions.length + ':' + DB.sortedSubjects.length;
+    if (UI.qbChipsSig !== chipsSig) {
+      UI.qbChipsSig = chipsSig;
+      chipsHost.innerHTML =
+        `<button type="button" class="chip" data-qb-subj="ALL">সকল বিষয় (${DB.questions.length})</button>` +
+        DB.sortedSubjects.map(([s, c]) =>
+          `<button type="button" class="chip" data-qb-subj="${esc(s)}">${esc(s)} (${c})</button>`
+        ).join('');
+    }
+    chipsHost.querySelectorAll('.chip').forEach((ch) => {
+      ch.classList.toggle('active', ch.dataset.qbSubj === UI.qbSubject);
+    });
+
+    const list = getFilteredQuestions();
+    document.getElementById('qbMatchInfo').textContent = list.length + 'টি প্রশ্ন মিলেছে';
+
+    const totalPages = Math.max(1, Math.ceil(list.length / UI.qbPerPage));
+    if (UI.qbPage > totalPages) UI.qbPage = totalPages;
+    const start = (UI.qbPage - 1) * UI.qbPerPage;
+    const slice = list.slice(start, start + UI.qbPerPage);
+    const keys = ['A', 'B', 'C', 'D'];
+
+    const host = document.getElementById('qbListHost');
+    if (!slice.length) {
+      host.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">এই ফিল্টারে কোনো প্রশ্ন পাওয়া যায়নি।</div>';
+    } else {
+      host.innerHTML = slice.map((q, idx) => {
+        const chosen = UI.qbAnswered[q.id];
+        const isBm = USER.bookmarks.includes(q.id);
+        return `<div class="q-card">
+          <div class="q-meta">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="badge badge-blue">#${start + idx + 1}</span>
+              <span class="badge badge-green">${esc(q.subject)}</span>
+              <span class="badge badge-purple">${esc(q.topic || '')}</span>
+              <span class="badge badge-warn">${esc(q.difficulty || 'Moderate')}</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-bm-q="${esc(q.id)}">${isBm ? '★ বুকমার্ক' : '☆ বুকমার্ক'}</button>
+          </div>
+          ${q.passage ? `<div class="q-passage">${esc(q.passage)}</div>` : ''}
+          ${getQTitleHtml(q)}
+          <div class="opt-list">
+            ${[0,1,2,3].map(oi => {
+              let cls = 'opt-btn';
+              if (chosen !== undefined) {
+                if (oi === q.ans) cls += ' correct';
+                else if (oi === chosen) cls += ' wrong';
+              }
+              return `<button type="button" class="${cls}" data-qb-opt="${oi}" data-qid="${esc(q.id)}">
+                <span class="opt-key">${keys[oi]}</span>
+                <span>${esc(getOptText(q, oi))}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${chosen !== undefined ? `<div class="exp-box">${getExpHtml(q)}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    document.getElementById('qbPager').innerHTML = totalPages > 1 ? `
+      <button type="button" class="btn btn-outline btn-sm" id="qbPrevPage" ${UI.qbPage <= 1 ? 'disabled' : ''}>◀ পূর্ববর্তী পাতা</button>
+      <span class="badge badge-blue">পাতা ${UI.qbPage} / ${totalPages}</span>
+      <button type="button" class="btn btn-outline btn-sm" id="qbNextPage" ${UI.qbPage >= totalPages ? 'disabled' : ''}>পরবর্তী পাতা ▶</button>
+    ` : '';
+  }
+
+  // ===== 6. DESCRIPTIVE & 500 VOCABULARY HUB =====
+  function renderDescriptiveView() {
+    const cats = ['ALL', ...new Set(DB.descriptive.map(d => d.category))];
+    document.getElementById('descCatChips').innerHTML = cats.map(c =>
+      `<button type="button" class="chip ${UI.descCat === c ? 'active' : ''}" data-desc-cat="${esc(c)}">${c === 'ALL' ? 'সকল বিভাগ (' + DB.descriptive.length + ')' : esc(c)}</button>`
+    ).join('');
+
+    const items = DB.descriptive.filter(d => UI.descCat === 'ALL' || d.category === UI.descCat);
+    document.querySelectorAll('[data-dtab]').forEach(b => {
+      const act = b.dataset.dtab === UI.descTab;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-selected', act ? 'true' : 'false');
+    });
+    document.getElementById('descModelsPanel').style.display = UI.descTab === 'models' ? 'block' : 'none';
+    document.getElementById('vocabVaultPanel').style.display = UI.descTab === 'vocab' ? 'block' : 'none';
+    if (UI.descTab === 'vocab') {
+      renderVocabTable();
+      return;
+    }
+    document.getElementById('descModelsList').innerHTML = items.map(d => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <div>
+            <span class="badge badge-blue">${esc(d.category)}</span>
+            <span class="badge badge-green">${esc(d.wordCount || '')}</span>
+            <h3 style="margin:6px 0 0;font-size:1.06rem;">${esc(d.title)}</h3>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-copy-desc="${esc(d.id)}">📋 কপি করো</button>
+        </div>
+        <div style="background:var(--surface-2);padding:11px 13px;border-radius:9px;border-left:4px solid var(--warn);font-size:0.9rem;margin-bottom:12px;white-space:pre-line;">
+          <strong>প্রশ্ন / নির্দেশনা:</strong> ${esc(d.prompt)}
+        </div>
+        <div style="white-space:pre-line;font-size:0.94rem;line-height:1.72;">${getCachedSafeHtml('desc:' + d.id, d.modelAnswer)}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderVocabTable() {
+    const cat = document.getElementById('vocabCat').value;
+    const term = document.getElementById('vocabSearch').value.trim().toLowerCase();
+    const list = DB.vocabVault[cat] || [];
+    const sIdx = DB.vocabSearchIndex[cat] || [];
+    const filtered = term ? list.filter((_, i) => (sIdx[i] || '').includes(term)) : list;
+    document.getElementById('vocabCountBadge').textContent = filtered.length + ' টি';
+
+    let html = '<table class="data-table"><thead>';
+    if (cat === 'engSynAnt') {
+      html += '<tr><th>#</th><th>Word</th><th>বাংলা অর্থ</th><th>Synonyms (সমার্থক)</th><th>Antonyms (বিপরীত)</th></tr></thead><tbody>';
+      filtered.forEach((r, i) => {
+        html += `<tr><td>${i+1}</td><td><strong>${esc(r.word)}</strong></td><td>${esc(r.bn)}</td><td style="color:var(--accent);font-weight:600;">${esc(r.syn)}</td><td style="color:var(--danger);font-weight:600;">${esc(r.ant)}</td></tr>`;
+      });
+    } else if (cat === 'engOneWord') {
+      html += '<tr><th>#</th><th>One-Word Term</th><th>English Definition</th><th>বাংলা অর্থ</th></tr></thead><tbody>';
+      filtered.forEach((r, i) => {
+        html += `<tr><td>${i+1}</td><td><strong>${esc(r.term)}</strong></td><td>${esc(r.defEn)}</td><td>${esc(r.bn)}</td></tr>`;
+      });
+    } else if (cat === 'engIdiomsPhrasal') {
+      html += '<tr><th>#</th><th>Idiom / Phrasal Verb</th><th>Meaning (English)</th><th>বাংলা অর্থ</th></tr></thead><tbody>';
+      filtered.forEach((r, i) => {
+        html += `<tr><td>${i+1}</td><td><strong>${esc(r.expr)}</strong></td><td>${esc(r.defEn)}</td><td>${esc(r.bn)}</td></tr>`;
+      });
+    } else if (cat === 'benBagdhara') {
+      html += '<tr><th>#</th><th>বাগধারা</th><th>সঠিক অর্থ</th></tr></thead><tbody>';
+      filtered.forEach((r, i) => {
+        html += `<tr><td>${i+1}</td><td><strong>${esc(r.idiom)}</strong></td><td>${esc(r.meaning)}</td></tr>`;
+      });
+    } else if (cat === 'benEkKothay') {
+      html += '<tr><th>#</th><th>বাক্যাংশ</th><th>এক কথায় প্রকাশ</th></tr></thead><tbody>';
+      filtered.forEach((r, i) => {
+        html += `<tr><td>${i+1}</td><td>${esc(r.phrase)}</td><td><strong style="color:var(--primary);">${esc(r.oneWord)}</strong></td></tr>`;
+      });
+    } else if (cat === 'benSpelling') {
+      html += '<tr><th>#</th><th>প্রচলিত অশুদ্ধ রূপ</th><th>প্রমিত শুদ্ধ বানান</th><th>নিয়ম / ব্যাখ্যা</th></tr></thead><tbody>';
+      filtered.forEach((r, i) => {
+        html += `<tr><td>${i+1}</td><td style="color:var(--danger);">${esc(r.wrong)}</td><td style="color:var(--accent);font-weight:800;">${esc(r.correct)}</td><td>${esc(r.rule)}</td></tr>`;
+      });
+    } else {
+      html += '<tr><th>#</th><th>মূল শব্দ</th><th>সঠিক বিপরীত শব্দ</th></tr></thead><tbody>';
+      filtered.forEach((r, i) => {
+        html += `<tr><td>${i+1}</td><td><strong>${esc(r.word)}</strong></td><td style="color:var(--primary);font-weight:700;">${esc(r.antonym)}</td></tr>`;
+      });
+    }
+    html += '</tbody></table>';
+    document.getElementById('vocabTableHost').innerHTML = filtered.length
+      ? html
+      : '<div style="padding:18px;text-align:center;color:var(--muted);font-size:0.9rem;">এই অনুসন্ধানে কোনো ভোকাবুলারি বা বাগধারা মেলেনি।</div>';
+  }
+
+  // ===== 7. SYLLABUS TRACKER =====
+  function renderSyllabusView() {
+    const names = Object.keys(SYLLABUS_DATA);
+    document.getElementById('sylExamChips').innerHTML = names.map(ex => {
+      const total = SYLLABUS_DATA[ex].topics.length;
+      const done = SYLLABUS_DATA[ex].topics.filter((_, i) => USER.syllabusDone.includes(ex + '::' + i)).length;
+      const pct = Math.round((done / total) * 100);
+      return `<button type="button" class="chip ${UI.sylExam === ex ? 'active' : ''}" data-syl-exam="${esc(ex)}">${esc(ex)} (${pct}%)</button>`;
+    }).join('');
+
+    const info = SYLLABUS_DATA[UI.sylExam];
+    const doneCount = info.topics.filter((_, i) => USER.syllabusDone.includes(UI.sylExam + '::' + i)).length;
+    const pct = Math.round((doneCount / info.topics.length) * 100);
+
+    document.getElementById('syllabusDetailHost').innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          <span>${esc(UI.sylExam)}</span>
+          <span class="badge badge-green">${doneCount} / ${info.topics.length} টপিক সম্পন্ন (${pct}%)</span>
+        </div>
+        <div style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;"><strong>পরীক্ষার কাঠামো:</strong> ${esc(info.pattern)}</div>
+        <div class="prog-track" style="margin-bottom:16px;"><div class="prog-fill" style="width:${pct}%"></div></div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          ${info.topics.map((t, i) => {
+            const key = UI.sylExam + '::' + i;
+            const chk = USER.syllabusDone.includes(key);
+            return `<label style="display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;${chk ? 'opacity:0.75;text-decoration:line-through;' : ''}">
+              <input type="checkbox" data-syl-key="${esc(key)}" ${chk ? 'checked' : ''} style="margin-top:3px;" />
+              <span style="font-weight:600;">${esc(t)}</span>
+            </label>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // ===== 8. PROGRESS & ANALYTICS =====
+  function renderProgressView() {
+    const subjStats = {};
+    USER.mockHistory.forEach(h => {
+      (h.sectionStats || []).forEach(st => {
+        if (!subjStats[st.name]) subjStats[st.name] = { correct: 0, attempted: 0 };
+        subjStats[st.name].correct += st.correct;
+        subjStats[st.name].attempted += st.attempted;
+      });
+    });
+
+    const barHost = document.getElementById('progSubjectBars');
+    const entries = Object.entries(subjStats);
+    if (!entries.length) {
+      barHost.innerHTML = '<div style="color:var(--muted);font-size:0.9rem;">কমপক্ষে ১টি মক টেস্ট সাবমিট করলে এখানে বিষয়ভিত্তিক সঠিকতার গ্রাফ দেখা যাবে।</div>';
+    } else {
+      barHost.innerHTML = entries.map(([name, st]) => {
+        const pct = st.attempted ? Math.round((st.correct / st.attempted) * 100) : 0;
+        return `<div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;margin-bottom:4px;">
+            <span>${esc(name)}</span><span>${st.correct}/${st.attempted} (${pct}%)</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    const totalMocks = USER.mockHistory.length;
+    const bestScore = totalMocks ? Math.max(...USER.mockHistory.map(h => h.pct || 0)) : 0;
+    document.getElementById('progSummaryBox').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="kpi-card"><div class="kpi-val">${totalMocks}</div><div class="kpi-lbl">মোট মক টেস্ট</div></div>
+        <div class="kpi-card"><div class="kpi-val">${bestScore}%</div><div class="kpi-lbl">সর্বোচ্চ স্কোর (%)</div></div>
+        <div class="kpi-card"><div class="kpi-val">${USER.bookmarks.length}</div><div class="kpi-lbl">বুকমার্ক প্রশ্ন</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--danger);">${USER.wrongIds.length}</div><div class="kpi-lbl">ভুল প্রশ্ন (রি-টেস্ট)</div></div>
+      </div>
+    `;
+
+    const histHost = document.getElementById('progHistoryHost');
+    if (!totalMocks) {
+      histHost.innerHTML = '<div style="color:var(--muted);padding:10px;">কোনো মক টেস্টের ইতিহাস নেই।</div>';
+    } else {
+      histHost.innerHTML = `<table class="data-table">
+        <thead><tr><th>তারিখ</th><th>মক টেস্ট</th><th>স্কোর</th><th>সঠিক / ভুল</th><th>সঠিকতা</th><th>বিশ্লেষণ</th></tr></thead>
+        <tbody>
+          ${USER.mockHistory.map((h, i) => `
+            <tr>
+              <td>${esc(h.date)}</td>
+              <td><strong>${esc(h.title)}</strong></td>
+              <td><strong>${h.score} / ${h.total}</strong> (${h.pct}%)</td>
+              <td><span style="color:var(--accent);font-weight:700;">${h.correct}</span> / <span style="color:var(--danger);font-weight:700;">${h.wrong}</span></td>
+              <td>${h.accuracy}%</td>
+              <td><button type="button" class="btn btn-outline btn-sm" data-open-history="${i}">বিস্তারিত</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+    }
+  }
+
+  // ===== 9. PACKS & DIAGNOSTICS =====
+  function renderPacksView() {
+    const totalVocab = Object.values(DB.vocabVault).reduce((a, b) => a + b.length, 0);
+    const totalNoteChars = DB.notes.reduce((a, n) => a + (n.content || '').length, 0);
+
+    document.getElementById('diagBox').innerHTML = `
+      <ul style="margin:0;padding-left:18px;line-height:1.8;">
+        <li><strong>ডেটা লোড মাধ্যম:</strong> <span class="badge badge-green">${esc(DB.loadSource)}</span></li>
+        <li><strong>মোট লোডকৃত প্যাক:</strong> ${DB.packs.length}টি</li>
+        <li><strong>ইউনিক প্রশ্ন (০% ডুপ্লিকেট):</strong> ${DB.questions.length}টি</li>
+        <li><strong>টেক্সটবুক নোটস অধ্যায়:</strong> ${DB.notes.length}টি (${totalNoteChars.toLocaleString('bn-IN')} অক্ষর)</li>
+        <li><strong>ফুল-মার্ক CBT মক:</strong> ${DB.mocks.length}টি সেট</li>
+        <li><strong>বর্ণনামূলক ও ভোকাবুলারি:</strong> ${DB.descriptive.length} মডেল + ${totalVocab} এন্ট্রি</li>
+      </ul>
+    `;
+
+    document.getElementById('packsTableHost').innerHTML = `<table class="data-table">
+      <thead><tr><th>#</th><th>প্যাক আইডি</th><th>বিবরণ</th><th>নোটস</th><th>ফুল মক</th><th>প্রশ্ন</th><th>ভোকাব/বর্ণনামূলক</th></tr></thead>
+      <tbody>
+        ${DB.packs.map((p, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><code>${esc(p.packId)}</code></td>
+            <td><strong>${esc(p.packTitle)}</strong></td>
+            <td>${p.notesCount}</td>
+            <td>${p.mocksCount}</td>
+            <td><strong>${p.questionsCount}</strong></td>
+            <td>${p.vocabCount + p.descCount}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>`;
+  }
+
+  // ===== FULL-SCREEN CBT MOCK ENGINE =====
+  function startMockById(mockId) {
+    const m = DB.mocks.find(x => x.id === mockId);
+    if (!m) { toast('মক টেস্ট পাওয়া যায়নি!'); return; }
+    const qs = (m.questionIds || []).map(id => DB.qMap.get(id)).filter(Boolean);
+    if (!qs.length) { toast('এই মকে কোনো প্রশ্ন নেই!'); return; }
+    launchCBT({
+      id: m.id,
+      title: m.title,
+      durationMin: m.durationMin || 90,
+      neg: m.negativeMarking != null ? m.negativeMarking : 0.25,
+      questions: qs
+    });
+  }
+
+  function launchCBT(config) {
+    if (CBT && CBT.timerId) clearInterval(CBT.timerId);
+    const sections = [];
+    const secMap = new Map();
+    config.questions.forEach((q, idx) => {
+      const s = q.subject || 'General';
+      if (!secMap.has(s)) {
+        secMap.set(s, { name: s, startIdx: idx, count: 0 });
+        sections.push(secMap.get(s));
+      }
+      secMap.get(s).count++;
+    });
+
+    const initCur = typeof config.cur === 'number' ? Math.min(config.cur, Math.max(0, config.questions.length - 1)) : 0;
+    const initSec = typeof config.secLeft === 'number' ? Math.max(10, config.secLeft) : Math.max(60, Math.round(config.durationMin * 60));
+    CBT = {
+      id: config.id,
+      title: config.title,
+      neg: config.neg,
+      questions: config.questions,
+      sections: sections,
+      cur: initCur,
+      answers: config.answers ? Object.assign({}, config.answers) : {},
+      marked: new Set(Array.isArray(config.marked) ? config.marked : []),
+      visited: new Set(Array.isArray(config.visited) ? config.visited : [initCur]),
+      secLeft: initSec,
+      timerId: null
+    };
+
+    document.getElementById('cbtTitle').textContent = CBT.title;
+    document.getElementById('cbtSubInfo').textContent = `মোট প্রশ্ন: ${CBT.questions.length} · নেগেটিভ: -${CBT.neg}`;
+    document.getElementById('cbtOverlay').classList.add('active');
+    syncBodyOverlayLock();
+    CBT._lastCur = -1;
+    saveCBTSession();
+    renderCBT();
+
+    CBT.timerId = setInterval(() => {
+      if (!CBT) return;
+      CBT.secLeft--;
+      updateCBTTimer();
+      if (CBT.secLeft % 5 === 0) saveCBTSession();
+      if (CBT.secLeft <= 0) {
+        clearInterval(CBT.timerId);
+        submitCBTExam();
+      }
+    }, 1000);
+    updateCBTTimer();
+  }
+
+  function saveCBTSession() {
+    if (!CBT) return;
+    try {
+      const snap = {
+        id: CBT.id,
+        title: CBT.title,
+        neg: CBT.neg,
+        questionIds: CBT.questions.map(q => q.id),
+        cur: CBT.cur,
+        answers: CBT.answers,
+        marked: Array.from(CBT.marked),
+        visited: Array.from(CBT.visited),
+        secLeft: CBT.secLeft,
+        savedAt: Date.now()
+      };
+      sessionStorage.setItem(ACTIVE_CBT_KEY, JSON.stringify(snap));
+    } catch (e) {}
+  }
+
+  function clearCBTSession() {
+    try { sessionStorage.removeItem(ACTIVE_CBT_KEY); } catch (e) {}
+  }
+
+  function tryRestoreCBTSession() {
+    try {
+      const raw = sessionStorage.getItem(ACTIVE_CBT_KEY);
+      if (!raw) return;
+      const snap = stripUnsafeKeys(JSON.parse(raw));
+      if (!snap || !Array.isArray(snap.questionIds) || !snap.questionIds.length || snap.secLeft <= 10) {
+        clearCBTSession();
+        return;
+      }
+      const qs = snap.questionIds.map(id => DB.qMap.get(id)).filter(Boolean);
+      if (!qs.length) { clearCBTSession(); return; }
+      const ansCount = Object.keys(snap.answers || {}).length;
+      if (confirm(`অসম্পূর্ণ মক টেস্ট পাওয়া গেছে: "${snap.title}" (${ansCount}/${qs.length}টি উত্তর দেওয়া আছে)। যেখান থেকে ছেড়েছিলে সেখান থেকেই চালিয়ে যেতে চাও?`)) {
+        launchCBT({
+          id: snap.id,
+          title: snap.title,
+          neg: typeof snap.neg === 'number' ? snap.neg : 0.25,
+          durationMin: Math.ceil(snap.secLeft / 60),
+          secLeft: snap.secLeft,
+          cur: snap.cur || 0,
+          answers: snap.answers || {},
+          marked: snap.marked || [],
+          visited: snap.visited || [0],
+          questions: qs
+        });
+      } else {
+        clearCBTSession();
+      }
+    } catch (e) {
+      clearCBTSession();
+    }
+  }
+
+  function updateCBTTimer() {
+    if (!CBT) return;
+    const m = Math.floor(CBT.secLeft / 60);
+    const s = CBT.secLeft % 60;
+    document.getElementById('cbtTimer').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function renderCBT() {
+    if (!CBT) return;
+    const q = CBT.questions[CBT.cur];
+    CBT.visited.add(CBT.cur);
+    const keys = ['A', 'B', 'C', 'D'];
+
+    // Section tabs
+    document.getElementById('cbtSecBar').innerHTML = CBT.sections.map(s => {
+      const isCur = q.subject === s.name;
+      return `<button type="button" class="sec-pill ${isCur ? 'active' : ''}" data-cbt-jump="${s.startIdx}">${esc(s.name)} (${s.count})</button>`;
+    }).join('');
+
+    // Question body
+    const chosen = CBT.answers[q.id];
+    const isMarked = CBT.marked.has(CBT.cur);
+    const cbtMainEl = document.getElementById('cbtMainArea');
+    const questionChanged = CBT._lastCur !== CBT.cur;
+    CBT._lastCur = CBT.cur;
+    if (questionChanged) cbtMainEl.scrollTop = 0;
+    cbtMainEl.innerHTML = `
+      <div class="q-meta">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="badge badge-blue">প্রশ্ন ${CBT.cur + 1} / ${CBT.questions.length}</span>
+          <span class="badge badge-green">${esc(q.subject)}</span>
+          <span class="badge badge-purple">${esc(q.topic || '')}</span>
+          ${isMarked ? '<span class="badge badge-warn">🔖 রিভিউ মার্ক</span>' : ''}
+        </div>
+        <span style="font-size:0.8rem;color:var(--muted);">+1 / -${CBT.neg}</span>
+      </div>
+      ${q.passage ? `<div class="q-passage">${esc(q.passage)}</div>` : ''}
+      ${getQTitleHtml(q)}
+      <div class="opt-list">
+        ${[0,1,2,3].map(oi => `
+          <button type="button" class="opt-btn ${chosen === oi ? 'selected' : ''}" data-cbt-opt="${oi}">
+            <span class="opt-key">${keys[oi]}</span>
+            <span>${esc(getOptText(q, oi))}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    renderCBTPalette();
+  }
+
+  function renderCBTPalette() {
+    if (!CBT) return;
+    let cAns = 0, cNotAns = 0, cRev = 0, cAnsRev = 0, cUnvis = 0;
+    const palHtml = CBT.questions.map((item, idx) => {
+      const hasA = CBT.answers[item.id] !== undefined;
+      const isM = CBT.marked.has(idx);
+      const isV = CBT.visited.has(idx);
+      let stCls = '';
+      if (hasA && isM) { stCls = 'st-ansrev'; cAnsRev++; }
+      else if (hasA) { stCls = 'st-ans'; cAns++; }
+      else if (isM) { stCls = 'st-rev'; cRev++; }
+      else if (isV) { stCls = 'st-notans'; cNotAns++; }
+      else { cUnvis++; }
+      return `<button type="button" class="pal-btn ${stCls} ${idx === CBT.cur ? 'cur' : ''}" data-cbt-jump="${idx}">${idx + 1}</button>`;
+    }).join('');
+
+    document.getElementById('cbtPalLegend').innerHTML = `
+      <div><span class="badge badge-green">উত্তর: ${cAns + cAnsRev}</span></div>
+      <div><span class="badge badge-danger">উত্তরহীন: ${cNotAns}</span></div>
+      <div><span class="badge badge-purple">রিভিউ: ${cRev + cAnsRev}</span></div>
+      <div><span class="badge badge-blue">অদেখা: ${cUnvis}</span></div>
+    `;
+    document.getElementById('cbtPalGrid').innerHTML = palHtml;
+  }
+
+  function updateCBTOptionVisuals() {
+    if (!CBT) return;
+    const q = CBT.questions[CBT.cur];
+    const chosen = CBT.answers[q.id];
+    document.querySelectorAll('#cbtMainArea [data-cbt-opt]').forEach((btn) => {
+      btn.classList.toggle('selected', parseInt(btn.dataset.cbtOpt, 10) === chosen);
+    });
+    renderCBTPalette();
+  }
+
+  function openSubmitConfirm() {
+    if (!CBT) return;
+    const total = CBT.questions.length;
+    const ansCnt = Object.keys(CBT.answers).length;
+    document.getElementById('submitSummary').innerHTML = `
+      <p style="margin:0 0 8px;">মোট প্রশ্ন: <strong>${total}</strong></p>
+      <p style="margin:0 0 8px;color:var(--accent);">উত্তর দিয়েছ: <strong>${ansCnt}</strong>টি</p>
+      <p style="margin:0;color:var(--danger);">বাকি রয়েছে: <strong>${total - ansCnt}</strong>টি</p>
+    `;
+    document.getElementById('submitModal').classList.add('open');
+    syncBodyOverlayLock();
+  }
+
+  function submitCBTExam() {
+    if (!CBT) return;
+    clearInterval(CBT.timerId);
+    document.getElementById('submitModal').classList.remove('open');
+    document.getElementById('cbtOverlay').classList.remove('active');
+    syncBodyOverlayLock();
+
+    let correct = 0, wrong = 0, unattempted = 0;
+    const secMap = new Map();
+    const wrongIdsNow = [];
+
+    CBT.questions.forEach(q => {
+      if (!secMap.has(q.subject)) secMap.set(q.subject, { name: q.subject, total: 0, attempted: 0, correct: 0, wrong: 0 });
+      const st = secMap.get(q.subject);
+      st.total++;
+
+      if (!USER.seenIds.includes(q.id)) USER.seenIds.push(q.id);
+      const ans = CBT.answers[q.id];
+      if (ans === undefined) {
+        unattempted++;
+      } else {
+        st.attempted++;
+        if (ans === q.ans) {
+          correct++; st.correct++;
+          USER.wrongIds = USER.wrongIds.filter(id => id !== q.id);
+        } else {
+          wrong++; st.wrong++;
+          wrongIdsNow.push(q.id);
+          if (!USER.wrongIds.includes(q.id)) USER.wrongIds.push(q.id);
+        }
+      }
+    });
+
+    const total = CBT.questions.length;
+    const rawScore = correct - (wrong * CBT.neg);
+    const score = Math.round(rawScore * 100) / 100;
+    const attempted = correct + wrong;
+    const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
+    const pct = Math.max(0, Math.round((score / total) * 100));
+
+    const record = {
+      id: CBT.id,
+      title: CBT.title,
+      date: new Date().toLocaleDateString('bn-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      total, correct, wrong, unattempted, score, accuracy, pct, neg: CBT.neg,
+      sectionStats: Array.from(secMap.values()),
+      questionIds: CBT.questions.map(q => q.id),
+      answers: Object.assign({}, CBT.answers),
+      wrongIds: wrongIdsNow
+    };
+
+    USER.mockHistory.unshift(record);
+    if (USER.mockHistory.length > 40) USER.mockHistory.pop();
+    saveUserState();
+    clearCBTSession();
+    CBT = null;
+    showResultScreen(record);
+  }
+
+  let ACTIVE_RESULT = null;
+  function buildResultQuestionsHtml(rec, filterMode) {
+    const qs = rec.questionIds.map(id => DB.qMap.get(id)).filter(Boolean);
+    const filteredQs = qs.filter(q => {
+      const a = rec.answers[q.id];
+      if (filterMode === 'WRONG') return a !== undefined && a !== q.ans;
+      if (filterMode === 'CORRECT') return a === q.ans;
+      if (filterMode === 'SKIP') return a === undefined;
+      return true;
+    });
+    const keys = ['A', 'B', 'C', 'D'];
+    if (!filteredQs.length) {
+      return '<div class="card" style="text-align:center;color:var(--muted);">এই বিভাগে কোনো প্রশ্ন নেই!</div>';
+    }
+    return filteredQs.map((q) => {
+      const a = rec.answers[q.id];
+      const statusBadge = a === undefined
+        ? '<span class="badge badge-blue">উত্তরহীন</span>'
+        : (a === q.ans ? '<span class="badge badge-green">✓ সঠিক</span>' : '<span class="badge badge-danger">✕ ভুল</span>');
+      return `<div class="q-card">
+        <div class="q-meta">
+          <div><span class="badge badge-purple">${esc(q.subject)} · ${esc(q.topic || '')}</span> ${statusBadge}</div>
+          <span style="font-size:0.8rem;color:var(--muted);">সঠিক উত্তর: <strong>${keys[q.ans]}</strong></span>
+        </div>
+        ${q.passage ? `<div class="q-passage">${esc(q.passage)}</div>` : ''}
+        ${getQTitleHtml(q)}
+        <div class="opt-list">
+          ${[0,1,2,3].map(oi => {
+            let cls = 'opt-btn';
+            if (oi === q.ans) cls += ' correct';
+            else if (oi === a) cls += ' wrong';
+            return `<div class="${cls}" style="cursor:default;"><span class="opt-key">${keys[oi]}</span><span>${esc(getOptText(q, oi))}</span></div>`;
+          }).join('')}
+        </div>
+        <div class="exp-box">${getExpHtml(q)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function showResultScreen(rec, filterMode = 'ALL') {
+    ACTIVE_RESULT = rec;
+    UI.resFilter = filterMode;
+    document.getElementById('resHeaderTitle').textContent = '📊 ফলাফল: ' + rec.title;
+    document.getElementById('resRetestWrongBtn').style.display = (rec.wrongIds && rec.wrongIds.length) ? 'inline-flex' : 'none';
+
+    const urCut = Math.round(rec.total * 0.72);
+    const obcCut = Math.round(rec.total * 0.65);
+    const scCut = Math.round(rec.total * 0.58);
+    const stCut = Math.round(rec.total * 0.48);
+    const qsCount = rec.questionIds.filter(id => DB.qMap.has(id)).length;
+
+    document.getElementById('resBody').innerHTML = `
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="kpi-card"><div class="kpi-val">${rec.score} / ${rec.total}</div><div class="kpi-lbl">চূড়ান্ত স্কোর (${rec.pct}%)</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--accent);">${rec.correct}</div><div class="kpi-lbl">সঠিক উত্তর (+${rec.correct})</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--danger);">${rec.wrong}</div><div class="kpi-lbl">ভুল উত্তর (-${(rec.wrong * rec.neg).toFixed(2)})</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="color:var(--purple);">${rec.accuracy}%</div><div class="kpi-lbl">সঠিকতার হার · বাদ ${rec.unattempted}</div></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <h3 class="card-title">📑 বিভাগভিত্তিক পারফরম্যান্স</h3>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>বিভাগ</th><th>মোট</th><th>সঠিক</th><th>ভুল</th><th>সঠিকতা</th></tr></thead>
+            <tbody>
+              ${rec.sectionStats.map(s => {
+                const a = s.attempted ? Math.round((s.correct / s.attempted) * 100) : 0;
+                return `<tr><td><strong>${esc(s.name)}</strong></td><td>${s.total}</td><td style="color:var(--accent);font-weight:700;">${s.correct}</td><td style="color:var(--danger);font-weight:700;">${s.wrong}</td><td>${a}%</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">🎯 সম্ভাব্য কাট-অফ তুলনা (Benchmark)</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.9rem;">
+            <div style="padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">UR (General): <strong>${urCut}+</strong> ${rec.score >= urCut ? '✅' : '⚠️'}</div>
+            <div style="padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">OBC-A / B: <strong>${obcCut}+</strong> ${rec.score >= obcCut ? '✅' : '⚠️'}</div>
+            <div style="padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">SC: <strong>${scCut}+</strong> ${rec.score >= scCut ? '✅' : '⚠️'}</div>
+            <div style="padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">ST: <strong>${stCut}+</strong> ${rec.score >= stCut ? '✅' : '⚠️'}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chip-row no-print" id="resFilterRow">
+        <button type="button" class="chip ${filterMode === 'ALL' ? 'active' : ''}" data-res-filter="ALL">সব প্রশ্ন (${qsCount})</button>
+        <button type="button" class="chip ${filterMode === 'WRONG' ? 'active' : ''}" data-res-filter="WRONG">শুধু ভুল (${rec.wrong})</button>
+        <button type="button" class="chip ${filterMode === 'SKIP' ? 'active' : ''}" data-res-filter="SKIP">উত্তরহীন (${rec.unattempted})</button>
+        <button type="button" class="chip ${filterMode === 'CORRECT' ? 'active' : ''}" data-res-filter="CORRECT">সঠিক (${rec.correct})</button>
+      </div>
+
+      <div id="resQuestionsHost">${buildResultQuestionsHtml(rec, filterMode)}</div>
+    `;
+    document.getElementById('resultOverlay').scrollTop = 0;
+    document.getElementById('resultOverlay').classList.add('active');
+    document.body.classList.add('result-open');
+    syncBodyOverlayLock();
+  }
+
+  // ===== Event Delegation =====
+  function bindEvents() {
+    document.getElementById('hamburgerBtn').addEventListener('click', openDrawer);
+    document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+    const brandEl = document.getElementById('brandHome');
+    brandEl.addEventListener('click', () => switchView('dashboard'));
+    brandEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        switchView('dashboard');
+      }
+    });
+    const reloadBtn = document.getElementById('errorReloadBtn');
+    if (reloadBtn) reloadBtn.addEventListener('click', () => window.location.reload());
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDrawer();
+        document.getElementById('submitModal').classList.remove('open');
+      syncBodyOverlayLock();
+        const ro = document.getElementById('resultOverlay');
+        if (ro && ro.classList.contains('active')) {
+          ro.classList.remove('active');
+          document.body.classList.remove('result-open');
+        }
+        syncBodyOverlayLock();
+      }
+    });
+
+    // Theme toggle
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      USER.theme = USER.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveUserState();
+    });
+
+    // Language switcher
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        UI.lang = btn.dataset.lang;
+        USER.lang = UI.lang;
+        document.querySelectorAll('.lang-btn').forEach(b => {
+          const act = b.dataset.lang === UI.lang;
+          b.classList.toggle('active', act);
+          b.setAttribute('aria-pressed', act ? 'true' : 'false');
+        });
+        saveUserState();
+        if (CBT) renderCBT();
+        if (ACTIVE_RESULT && document.getElementById('resultOverlay').classList.contains('active')) showResultScreen(ACTIVE_RESULT, UI.resFilter);
+        if (UI.view === 'dashboard') renderDailyQuestion();
+        if (UI.view === 'qbank') renderQBankView();
+        if (UI.view === 'notes') renderActiveNote(DB.noteMap.get(UI.activeNoteId));
+      });
+    });
+
+    // Drawer nav
+    document.getElementById('drawerNav').addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-item');
+      if (btn && btn.dataset.view) switchView(btn.dataset.view);
+    });
+
+    // Daily PYQ nav
+    document.getElementById('dailyPrev').addEventListener('click', () => {
+      if (!UI.dailyPool.length) return;
+      UI.dailyIdx = (UI.dailyIdx - 1 + UI.dailyPool.length) % UI.dailyPool.length;
+      renderDailyQuestion();
+    });
+    document.getElementById('dailyNext').addEventListener('click', () => {
+      if (!UI.dailyPool.length) return;
+      UI.dailyIdx = (UI.dailyIdx + 1) % UI.dailyPool.length;
+      renderDailyQuestion();
+    });
+
+    // Custom mock builder
+    document.getElementById('cbStartBtn').addEventListener('click', () => {
+      const subj = document.getElementById('cbSubject').value;
+      const diff = document.getElementById('cbDifficulty').value;
+      const cnt = parseInt(document.getElementById('cbCount').value, 10) || 25;
+      const neg = parseFloat(document.getElementById('cbNeg').value);
+      const unseenOnly = document.getElementById('cbUnseen').checked;
+
+      let pool = DB.questions.filter(q => {
+        if (subj !== 'ALL' && q.subject !== subj) return false;
+        if (diff !== 'ALL' && q.difficulty !== diff) return false;
+        if (unseenOnly && USER.seenIds.includes(q.id)) return false;
+        return true;
+      });
+      if (!pool.length) { toast('এই শর্তে কোনো প্রশ্ন মেলেনি! ফিল্টার বদলে চেষ্টা করো।'); return; }
+      pool = shuffleArray(pool).slice(0, cnt);
+      launchCBT({
+        id: 'custom_' + Date.now(),
+        title: `কাস্টম মক (${subj === 'ALL' ? 'মিশ্র' : subj} · ${pool.length} প্রশ্ন)`,
+        durationMin: Math.max(10, Math.round(pool.length * 0.9)),
+        neg: isNaN(neg) ? 0.25 : neg,
+        questions: pool
+      });
+    });
+
+    document.getElementById('cbWrongBtn').addEventListener('click', () => {
+      const pool = USER.wrongIds.map(id => DB.qMap.get(id)).filter(Boolean);
+      if (!pool.length) { toast('দারুণ! তোমার কোনো ভুল প্রশ্ন জমে নেই।'); return; }
+      launchCBT({
+        id: 'retest_wrong_' + Date.now(),
+        title: `ভুল প্রশ্ন রি-টেস্ট (${pool.length} প্রশ্ন)`,
+        durationMin: Math.max(10, pool.length),
+        neg: 0.25,
+        questions: pool
+      });
+    });
+
+    // Notes search
+    const debouncedNotesSearch = debounce(() => renderNotesView(), 120);
+    document.getElementById('noteSearch').addEventListener('input', (e) => {
+      UI.noteSearch = e.target.value;
+      debouncedNotesSearch();
+    });
+
+    // QBank search & filters
+    const debouncedQbSearch = debounce(() => renderQBankView(), 120);
+    document.getElementById('qbSearch').addEventListener('input', (e) => {
+      UI.qbSearch = e.target.value; UI.qbPage = 1; debouncedQbSearch();
+    });
+    document.getElementById('qbDiff').addEventListener('change', (e) => {
+      UI.qbDiff = e.target.value; UI.qbPage = 1; renderQBankView();
+    });
+    document.getElementById('qbMode').addEventListener('change', (e) => {
+      UI.qbMode = e.target.value; UI.qbPage = 1; renderQBankView();
+    });
+    document.getElementById('qbStartFilteredMock').addEventListener('click', () => {
+      const pool = getFilteredQuestions().slice(0, 50);
+      if (!pool.length) { toast('ফিল্টারে কোনো প্রশ্ন নেই!'); return; }
+      launchCBT({
+        id: 'filtered_' + Date.now(),
+        title: `ফিল্টারকৃত প্রশ্নব্যাংক মক (${pool.length} প্রশ্ন)`,
+        durationMin: Math.max(10, pool.length),
+        neg: 0.25,
+        questions: pool
+      });
+    });
+
+    // Descriptive / Vocab sub-tabs & filters
+    document.querySelectorAll('[data-dtab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        UI.descTab = btn.dataset.dtab;
+        renderDescriptiveView();
+      });
+    });
+    document.getElementById('vocabSearch').addEventListener('input', debounce(renderVocabTable, 100));
+    document.getElementById('vocabCat').addEventListener('change', renderVocabTable);
+
+    // Pack file import (validated & size-limited) & backup export/restore/reset
+    document.getElementById('packFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > MAX_IMPORT_BYTES) {
+        toast('❌ ফাইলটি ২ MB-এর বেশি! ছোট JSON প্যাক আপলোড করুন।');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = stripUnsafeKeys(JSON.parse(reader.result));
+          const check = validatePackSchema(parsed);
+          if (!check.ok) {
+            toast('❌ ' + check.error);
+            return;
+          }
+          const customRaw = localStorage.getItem(CUSTOM_PACKS_KEY);
+          const customArr = customRaw ? JSON.parse(customRaw) : [];
+          const existingIdx = parsed.packId ? customArr.findIndex((p) => p && p.packId === parsed.packId) : -1;
+          let replaced = false;
+          if (existingIdx >= 0) {
+            customArr[existingIdx] = parsed;
+            replaced = true;
+          } else {
+            customArr.push(parsed);
+          }
+          try {
+            localStorage.setItem(CUSTOM_PACKS_KEY, JSON.stringify(customArr));
+          } catch (quotaErr) {
+            toast('⚠️ ব্রাউজার স্টোরেজ পূর্ণ! নতুন প্যাক যোগ করার আগে পুরনো কাস্টম প্যাক মুছুন।');
+            return;
+          }
+          loadAllPacks().then(() => {
+            updateGlobalStats();
+            renderPacksView();
+            toast(replaced ? '♻️ একই packId-এর প্যাকটি নতুন ভার্সনে আপডেট হয়েছে!' : '✅ নতুন JSON প্যাক সফলভাবে যাচাই ও যুক্ত হয়েছে!');
+          });
+        } catch (err) {
+          toast('❌ JSON ফাইলটি সঠিক ফরম্যাটে নেই!');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+
+    document.getElementById('exportProgressBtn').addEventListener('click', () => {
+      const payload = Object.assign({ exportedAt: new Date().toISOString(), appVersion: '9.1.0' }, USER);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dishari_bangla_progress_backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('💾 প্রোগ্রেস ব্যাকআপ ডাউনলোড হয়েছে!');
+    });
+
+    document.getElementById('importProgressInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > MAX_IMPORT_BYTES) {
+        toast('❌ ব্যাকআপ ফাইলটি ২ MB-এর বেশি!');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = stripUnsafeKeys(JSON.parse(reader.result));
+          const check = validateBackupSchema(parsed);
+          if (!check.ok) {
+            toast('❌ ' + check.error);
+            return;
+          }
+          if (!confirm('এই ব্যাকআপ ফাইল থেকে তোমার সমস্ত প্রোগ্রেস ও মক হিস্ট্রি রিস্টোর করতে চাও?')) return;
+          USER = migrateUserState(parsed);
+          UI.lang = USER.lang;
+          applyTheme();
+          saveUserState();
+          renderPacksView();
+          toast('✅ প্রোগ্রেস ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+        } catch (err) {
+          toast('❌ ব্যাকআপ JSON পড়া যায়নি!');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+
+    document.getElementById('clearCustomPacksBtn').addEventListener('click', () => {
+      if (!confirm('তুমি কি তোমার আলাদাভাবে আপলোড করা সমস্ত কাস্টম JSON প্যাক মুছে ফেলতে চাও? (মূল ১১টি প্যাক অক্ষত থাকবে)')) return;
+      localStorage.removeItem(CUSTOM_PACKS_KEY);
+      loadAllPacks().then(() => {
+        updateGlobalStats();
+        renderPacksView();
+        toast('🧹 কাস্টম প্যাক মুছে ফেলা হয়েছে। মূল ১১টি প্যাক সক্রিয় আছে।');
+      });
+    });
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      if (!confirm('তোমার সমস্ত মক হিস্ট্রি, বুকমার্ক ও সিলেবাস প্রোগ্রেস রিসেট করতে চাও?')) return;
+      USER = Object.assign(defaultUserState(), { theme: USER.theme, lang: USER.lang });
+      UI.qbAnswered = {};
+      UI.dailyAnswers = {};
+      clearCBTSession();
+      saveUserState();
+      renderPacksView();
+      toast('প্রোগ্রেস ও সেশন সম্পূর্ণ রিসেট করা হয়েছে।');
+    });
+
+    // CBT Controls
+    document.getElementById('cbtPrevBtn').addEventListener('click', () => {
+      if (CBT && CBT.cur > 0) { CBT.cur--; saveCBTSession(); renderCBT(); }
+    });
+    document.getElementById('cbtSaveNextBtn').addEventListener('click', () => {
+      if (CBT && CBT.cur < CBT.questions.length - 1) { CBT.cur++; saveCBTSession(); renderCBT(); }
+      else if (CBT) openSubmitConfirm();
+    });
+    document.getElementById('cbtClearBtn').addEventListener('click', () => {
+      if (!CBT) return;
+      delete CBT.answers[CBT.questions[CBT.cur].id];
+      saveCBTSession();
+      updateCBTOptionVisuals();
+    });
+    document.getElementById('cbtMarkBtn').addEventListener('click', () => {
+      if (!CBT) return;
+      if (CBT.marked.has(CBT.cur)) CBT.marked.delete(CBT.cur);
+      else CBT.marked.add(CBT.cur);
+      saveCBTSession();
+      renderCBT();
+    });
+    document.getElementById('cbtSubmitTopBtn').addEventListener('click', openSubmitConfirm);
+    document.getElementById('cbtExitBtn').addEventListener('click', () => {
+      if (!confirm('মক টেস্টটি সাবমিট না করেই বেরিয়ে আসতে চাও?')) return;
+      clearInterval(CBT.timerId);
+      clearCBTSession();
+      CBT = null;
+      document.getElementById('cbtOverlay').classList.remove('active');
+      syncBodyOverlayLock();
+    });
+    document.getElementById('modalCancelBtn').addEventListener('click', () => {
+      document.getElementById('submitModal').classList.remove('open');
+    });
+    document.getElementById('modalConfirmBtn').addEventListener('click', submitCBTExam);
+
+    // Result Overlay Controls
+    document.getElementById('resCloseBtn').addEventListener('click', () => {
+      document.getElementById('resultOverlay').classList.remove('active');
+      document.body.classList.remove('result-open');
+      syncBodyOverlayLock();
+      if (UI.view === 'dashboard') renderDashboard();
+      if (UI.view === 'progress') renderProgressView();
+    });
+    document.getElementById('resPrintBtn').addEventListener('click', () => window.print());
+    document.getElementById('resRetestWrongBtn').addEventListener('click', () => {
+      if (!ACTIVE_RESULT || !ACTIVE_RESULT.wrongIds.length) return;
+      const pool = ACTIVE_RESULT.wrongIds.map(id => DB.qMap.get(id)).filter(Boolean);
+      document.getElementById('resultOverlay').classList.remove('active');
+      document.body.classList.remove('result-open');
+      syncBodyOverlayLock();
+      launchCBT({
+        id: 'retest_' + Date.now(),
+        title: 'ভুল প্রশ্ন রি-টেস্ট (' + pool.length + ' প্রশ্ন)',
+        durationMin: Math.max(10, pool.length),
+        neg: 0.25,
+        questions: pool
+      });
+    });
+
+    // Global Document Click Delegation
+    document.addEventListener('click', (e) => {
+      const gotoBtn = e.target.closest('[data-goto]');
+      if (gotoBtn) { switchView(gotoBtn.dataset.goto); return; }
+
+      const startMock = e.target.closest('[data-start-mock]');
+      if (startMock) { startMockById(startMock.dataset.startMock); return; }
+
+      const startSubj = e.target.closest('[data-start-subj-mock]');
+      if (startSubj) {
+        const s = startSubj.dataset.startSubjMock;
+        const pool = shuffleArray(DB.questions.filter(q => q.subject === s)).slice(0, 25);
+        launchCBT({ id: 'subj_' + Date.now(), title: s + ' মিনি-মক (' + pool.length + ' প্রশ্ন)', durationMin: Math.max(15, pool.length), neg: 0.25, questions: pool });
+        return;
+      }
+
+      const startDrill = e.target.closest('[data-start-drill]');
+      if (startDrill) {
+        const kw = startDrill.dataset.startDrill;
+        const title = startDrill.dataset.drillTitle;
+        const kws = kw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+        let pool = kw === 'ALL' ? DB.questions.slice() : DB.questions.filter(q => kws.some(k => (q.subject || '').toLowerCase().includes(k)));
+        if (!pool.length) pool = DB.questions.slice();
+        pool = shuffleArray(pool).slice(0, 25);
+        launchCBT({ id: 'drill_' + Date.now(), title: title + ' (' + pool.length + ' প্রশ্ন)', durationMin: Math.max(15, pool.length), neg: 0.25, questions: pool });
+        return;
+      }
+
+      const openNote = e.target.closest('[data-open-note]');
+      if (openNote) {
+        UI.activeNoteId = openNote.dataset.openNote;
+        switchView('notes');
+        return;
+      }
+
+      const selNote = e.target.closest('[data-select-note]');
+      if (selNote) {
+        UI.activeNoteId = selNote.dataset.selectNote;
+        renderNotesView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const noteEx = e.target.closest('[data-note-exam]');
+      if (noteEx) { UI.noteExamFilter = noteEx.dataset.noteExam; renderNotesView(); return; }
+
+      const toggleDone = e.target.closest('[data-toggle-note-done]');
+      if (toggleDone) {
+        const nid = toggleDone.dataset.toggleNoteDone;
+        if (USER.completedNotes.includes(nid)) USER.completedNotes = USER.completedNotes.filter(x => x !== nid);
+        else USER.completedNotes.push(nid);
+        saveUserState();
+        renderNotesView();
+        toast('অধ্যায়ের অগ্রগতি সংরক্ষিত হয়েছে!');
+        return;
+      }
+
+      if (e.target.closest('#noteFontDec')) {
+        UI.noteFontPx = Math.max(13, UI.noteFontPx - 1);
+        USER.noteFontPx = UI.noteFontPx;
+        saveUserState();
+        const nb = document.querySelector('#noteReaderHost .note-body');
+        if (nb) nb.style.setProperty('--note-fs', UI.noteFontPx + 'px');
+        return;
+      }
+      if (e.target.closest('#noteFontInc')) {
+        UI.noteFontPx = Math.min(22, UI.noteFontPx + 1);
+        USER.noteFontPx = UI.noteFontPx;
+        saveUserState();
+        const nb = document.querySelector('#noteReaderHost .note-body');
+        if (nb) nb.style.setProperty('--note-fs', UI.noteFontPx + 'px');
+        return;
+      }
+      if (e.target.closest('#notePrintBtn')) { window.print(); return; }
+
+      const dailyOpt = e.target.closest('[data-daily-opt]');
+      if (dailyOpt) {
+        const qid = dailyOpt.dataset.qid;
+        const oi = parseInt(dailyOpt.dataset.dailyOpt, 10);
+        UI.dailyAnswers[qid] = oi;
+        const q = DB.qMap.get(qid);
+        if (q) {
+          if (!USER.seenIds.includes(qid)) USER.seenIds.push(qid);
+          if (oi === q.ans) USER.wrongIds = USER.wrongIds.filter(id => id !== qid);
+          else if (!USER.wrongIds.includes(qid)) USER.wrongIds.push(qid);
+          saveUserState();
+        }
+        renderDailyQuestion();
+        return;
+      }
+
+      const noteMqOpt = e.target.closest('[data-note-mq-opt]');
+      if (noteMqOpt) {
+        const qid = noteMqOpt.dataset.qid;
+        const oi = parseInt(noteMqOpt.dataset.noteMqOpt, 10);
+        UI.qbAnswered[qid] = oi;
+        const curNote = DB.noteMap.get(UI.activeNoteId);
+        const mq = (curNote && curNote.miniQuiz ? curNote.miniQuiz.find(x => x.id === qid) : null) || DB.qMap.get(qid);
+        if (mq) {
+          if (!USER.seenIds.includes(qid)) USER.seenIds.push(qid);
+          if (oi === mq.ans) USER.wrongIds = USER.wrongIds.filter(id => id !== qid);
+          else if (!USER.wrongIds.includes(qid)) USER.wrongIds.push(qid);
+          saveUserState();
+          const card = document.getElementById('mq-card-' + qid);
+          if (card) {
+            card.querySelectorAll('[data-note-mq-opt]').forEach((b) => {
+              const bIdx = parseInt(b.dataset.noteMqOpt, 10);
+              b.classList.remove('correct', 'wrong');
+              if (bIdx === mq.ans) b.classList.add('correct');
+              else if (bIdx === oi) b.classList.add('wrong');
+            });
+            let expEl = card.querySelector('.exp-box');
+            if (!expEl) {
+              expEl = document.createElement('div');
+              expEl.className = 'exp-box';
+              card.appendChild(expEl);
+            }
+            expEl.innerHTML = getExpHtml(mq);
+            return;
+          }
+        }
+        renderActiveNote(curNote);
+        return;
+      }
+
+      const qbOpt = e.target.closest('[data-qb-opt]');
+      if (qbOpt) {
+        const qid = qbOpt.dataset.qid;
+        const oi = parseInt(qbOpt.dataset.qbOpt, 10);
+        UI.qbAnswered[qid] = oi;
+        const q = DB.qMap.get(qid);
+        if (q) {
+          if (!USER.seenIds.includes(qid)) USER.seenIds.push(qid);
+          if (oi === q.ans) USER.wrongIds = USER.wrongIds.filter(id => id !== qid);
+          else if (!USER.wrongIds.includes(qid)) USER.wrongIds.push(qid);
+          saveUserState();
+        }
+        renderQBankView();
+        return;
+      }
+
+      const bmBtn = e.target.closest('[data-bm-q]');
+      if (bmBtn) {
+        const qid = bmBtn.dataset.bmQ;
+        if (USER.bookmarks.includes(qid)) USER.bookmarks = USER.bookmarks.filter(x => x !== qid);
+        else USER.bookmarks.push(qid);
+        saveUserState();
+        if (UI.view === 'dashboard') renderDailyQuestion();
+        if (UI.view === 'qbank') renderQBankView();
+        toast(USER.bookmarks.includes(qid) ? '★ বুকমার্ক যুক্ত হয়েছে' : 'বুকমার্ক সরানো হয়েছে');
+        return;
+      }
+
+      const qbSubj = e.target.closest('[data-qb-subj]');
+      if (qbSubj) { UI.qbSubject = qbSubj.dataset.qbSubj; UI.qbPage = 1; renderQBankView(); return; }
+      if (e.target.closest('#qbPrevPage')) { UI.qbPage = Math.max(1, UI.qbPage - 1); renderQBankView(); window.scrollTo({ top: 0, behavior: 'auto' }); return; }
+      if (e.target.closest('#qbNextPage')) { UI.qbPage++; renderQBankView(); window.scrollTo({ top: 0, behavior: 'auto' }); return; }
+
+      const descCat = e.target.closest('[data-desc-cat]');
+      if (descCat) { UI.descCat = descCat.dataset.descCat; renderDescriptiveView(); return; }
+
+      const copyDesc = e.target.closest('[data-copy-desc]');
+      if (copyDesc) {
+        const d = DB.descriptive.find(x => x.id === copyDesc.dataset.copyDesc);
+        if (d) {
+          const plain = d.modelAnswer.replace(/<[^>]+>/g, '');
+          copyTextSafely(d.title + '\n\n' + plain);
+        }
+        return;
+      }
+
+      const sylEx = e.target.closest('[data-syl-exam]');
+      if (sylEx) { UI.sylExam = sylEx.dataset.sylExam; renderSyllabusView(); return; }
+
+      const openHist = e.target.closest('[data-open-history]');
+      if (openHist) {
+        const h = USER.mockHistory[parseInt(openHist.dataset.openHistory, 10)];
+        if (h) showResultScreen(h);
+        return;
+      }
+
+      const cbtOpt = e.target.closest('[data-cbt-opt]');
+      if (cbtOpt && CBT) {
+        CBT.answers[CBT.questions[CBT.cur].id] = parseInt(cbtOpt.dataset.cbtOpt, 10);
+        saveCBTSession();
+        updateCBTOptionVisuals();
+        return;
+      }
+
+      const cbtJump = e.target.closest('[data-cbt-jump]');
+      if (cbtJump && CBT) {
+        CBT.cur = parseInt(cbtJump.dataset.cbtJump, 10);
+        saveCBTSession();
+        renderCBT();
+        return;
+      }
+
+      const resFilter = e.target.closest('[data-res-filter]');
+      if (resFilter && ACTIVE_RESULT) {
+        UI.resFilter = resFilter.dataset.resFilter;
+        document.querySelectorAll('#resFilterRow .chip').forEach(c => c.classList.toggle('active', c.dataset.resFilter === UI.resFilter));
+        const rHost = document.getElementById('resQuestionsHost');
+        if (rHost) rHost.innerHTML = buildResultQuestionsHtml(ACTIVE_RESULT, UI.resFilter);
+        else showResultScreen(ACTIVE_RESULT, UI.resFilter);
+        return;
+      }
+    });
+
+    // Checkbox delegation (Goals & Syllabus)
+    document.addEventListener('change', (e) => {
+      if (e.target.dataset.goalId) {
+        const gid = e.target.dataset.goalId;
+        if (e.target.checked) { if (!USER.goalsDone.includes(gid)) USER.goalsDone.push(gid); }
+        else USER.goalsDone = USER.goalsDone.filter(x => x !== gid);
+        saveUserState();
+        renderDashboard();
+      } else if (e.target.dataset.sylKey) {
+        const sk = e.target.dataset.sylKey;
+        if (e.target.checked) { if (!USER.syllabusDone.includes(sk)) USER.syllabusDone.push(sk); }
+        else USER.syllabusDone = USER.syllabusDone.filter(x => x !== sk);
+        saveUserState();
+        renderSyllabusView();
+      }
+    });
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', USER.theme || 'light');
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = USER.theme === 'dark' ? '☀️' : '🌙';
+  }
+
+  // ===== Global Error Boundary, Network Monitor & PWA Service Worker =====
+  function showGlobalErrorBanner() {
+    const b = document.getElementById('globalErrorBanner');
+    if (b) b.hidden = false;
+  }
+
+  function updateNetworkStatus() {
+    const pill = document.getElementById('netStatusBadge');
+    if (!pill) return;
+    const online = navigator.onLine !== false;
+    pill.textContent = online ? '● অনলাইন' : '● অফলাইন মোড';
+    pill.classList.toggle('offline', !online);
+  }
+
+  function registerServiceWorker() {
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  function copyTextSafely(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text)
+        .then(() => toast('📋 মডেল উত্তর কপি হয়েছে!'))
+        .catch(() => fallbackCopyText(text));
+      return;
+    }
+    fallbackCopyText(text);
+  }
+
+  function fallbackCopyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast(ok ? '📋 মডেল উত্তর কপি হয়েছে!' : '⚠️ কপি করা যায়নি — ম্যানুয়ালি সিলেক্ট করে কপি করো।');
+    } catch (e) {
+      toast('⚠️ কপি করা যায়নি — ম্যানুয়ালি সিলেক্ট করে কপি করো।');
+    }
+  }
+
+  window.addEventListener('beforeunload', (e) => {
+    if (CBT) {
+      saveCBTSession();
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+  window.addEventListener('error', (ev) => {
+    const msg = String((ev && ev.message) || '');
+    if (msg.includes('ResizeObserver loop')) return;
+    showGlobalErrorBanner();
+  });
+  window.addEventListener('unhandledrejection', () => { showGlobalErrorBanner(); });
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('tab-hidden', document.hidden);
+    if (!document.hidden && UI.view === 'dashboard' && !CBT) updateCountdown(true);
+  });
+  window.addEventListener('popstate', () => {
+    const drawer = document.getElementById('leftDrawer');
+    if (drawer && drawer.classList.contains('open')) { closeDrawer(); return; }
+    const ro = document.getElementById('resultOverlay');
+    if (ro && ro.classList.contains('active')) {
+      ro.classList.remove('active');
+      document.body.classList.remove('result-open');
+      syncBodyOverlayLock();
+      return;
+    }
+    const h = (window.location.hash || '').replace('#', '').trim();
+    if (h && VALID_VIEWS.includes(h) && h !== UI.view) switchView(h, { fromHistory: true });
+    else if (!h && UI.view !== 'dashboard') switchView('dashboard', { fromHistory: true });
+  });
+  window.addEventListener('online', () => { updateNetworkStatus(); toast('🌐 ইন্টারনেট সংযোগ ফিরে এসেছে।'); });
+  window.addEventListener('offline', () => { updateNetworkStatus(); toast('📴 অফলাইন মোড সক্রিয় — সমস্ত ১১টি প্যাক অফলাইনে কাজ করবে।'); });
+
+  // ===== Bootstrap =====
+  async function init() {
+    UI.lang = USER.lang || 'bi';
+    UI.noteFontPx = USER.noteFontPx || 16;
+    applyTheme();
+    updateNetworkStatus();
+    registerServiceWorker();
+    document.querySelectorAll('.lang-btn').forEach(b => { const act = b.dataset.lang === UI.lang; b.classList.toggle('active', act); b.setAttribute('aria-pressed', act ? 'true' : 'false'); });
+    bindEvents();
+    await loadAllPacks();
+    updateGlobalStats();
+    const startHash = (window.location.hash || '').replace('#', '').trim();
+    if (startHash && VALID_VIEWS.includes(startHash)) switchView(startHash, { fromHistory: true });
+    else renderDashboard();
+    updateCountdown(true);
+    setInterval(updateCountdown, 1000);
+    tryRestoreCBTSession();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

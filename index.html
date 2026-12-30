@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>দিশারী বাংলা (Dishari Bangla) — Pro Exam Portal</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">মূল বিষয়বস্তুতে যান (Skip to main content)</a>
+  <div id="globalErrorBanner" class="error-banner no-print" role="alert" hidden><span>⚠️ একটি অপ্রত্যাশিত ত্রুটি হয়েছে। ডেটা সুরক্ষিত আছে।</span><button id="errorReloadBtn" class="btn btn-sm btn-outline" type="button">রিলোড করুন</button></div>
+
+  <!-- Permanent Topbar with LEFT Hamburger Menu -->
+  <header class="topbar no-print">
+    <div class="topbar-left">
+      <button id="hamburgerBtn" class="hamburger-btn" type="button" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="leftDrawer" title="নেভিগেশন মেনু">
+        <span></span><span></span><span></span>
+      </button>
+      <div id="brandHome" class="brand" role="button" tabindex="0" aria-label="হোম ড্যাশবোর্ডে যান">
+        <div class="brand-logo">দি</div>
+        <div class="brand-text">
+          <span class="brand-name">দিশারী বাংলা <span class="badge badge-green brand-badge">Pro</span></span>
+          <span class="brand-sub">পঞ্চায়েত · WBCS · Clerkship · TET · WBP</span>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="lang-group" role="group" aria-label="ভাষা নির্বাচন">
+        <button type="button" class="lang-btn active" aria-pressed="true" data-lang="bi">বাং+EN</button>
+        <button type="button" class="lang-btn" aria-pressed="false" data-lang="bn">বাংলা</button>
+        <button type="button" class="lang-btn" aria-pressed="false" data-lang="en">EN</button>
+      </div>
+      <span id="netStatusBadge" class="net-pill" aria-live="polite" title="অফলাইন-রেডি স্ট্যাটাস">● অনলাইন</span>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="ডার্ক বা লাইট থিম পরিবর্তন করুন" title="ডার্ক / লাইট মোড">🌙</button>
+    </div>
+  </header>
+
+  <!-- Left Slide-Out Navigation Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="leftDrawer" class="left-drawer" aria-hidden="true" aria-label="মূল নেভিগেশন">
+    <div class="drawer-header">
+      <div style="font-weight:800;font-size:1.02rem;color:var(--primary);">📚 দিশারী বাংলা মেনু</div>
+      <button type="button" id="drawerClose" class="drawer-close" aria-label="বন্ধ করুন">✕</button>
+    </div>
+    <div class="drawer-stats">
+      <div><div id="dsQs" class="ds-val">1750</div><div class="ds-lbl">যাচাইকৃত প্রশ্ন</div></div>
+      <div><div id="dsMocks" class="ds-val">0</div><div class="ds-lbl">সম্পন্ন মক</div></div>
+      <div><div id="dsAcc" class="ds-val">0%</div><div class="ds-lbl">গড় সঠিকতা</div></div>
+    </div>
+    <nav class="drawer-nav" id="drawerNav">
+      <button type="button" class="nav-item active" data-view="dashboard">
+        <span class="nav-item-left">🏠 ড্যাশবোর্ড</span><span class="nav-badge">হোম</span>
+      </button>
+      <button type="button" class="nav-item" data-view="panchayat">
+        <span class="nav-item-left">🏛️ পঞ্চায়েত মেগা হাব</span><span class="nav-badge" id="nbPanchayat">15 ফুল মক</span>
+      </button>
+      <button type="button" class="nav-item" data-view="mocks">
+        <span class="nav-item-left">⏱️ ফুল মক টেস্ট (CBT)</span><span class="nav-badge" id="nbMocks">18 সেট</span>
+      </button>
+      <button type="button" class="nav-item" data-view="notes">
+        <span class="nav-item-left">📖 পূর্ণাঙ্গ নোটস ভল্ট</span><span class="nav-badge" id="nbNotes">45 অধ্যায়</span>
+      </button>
+      <button type="button" class="nav-item" data-view="qbank">
+        <span class="nav-item-left">❓ প্রশ্নব্যাংক ও PYQ</span><span class="nav-badge" id="nbQbank">1750+</span>
+      </button>
+      <button type="button" class="nav-item" data-view="descriptive">
+        <span class="nav-item-left">✍️ বর্ণনামূলক ও ভোকাব</span><span class="nav-badge" id="nbVocab">512</span>
+      </button>
+      <button type="button" class="nav-item" data-view="syllabus">
+        <span class="nav-item-left">📋 সিলেবাস ট্র্যাকার</span><span class="nav-badge">8 পরীক্ষা</span>
+      </button>
+      <button type="button" class="nav-item" data-view="progress">
+        <span class="nav-item-left">📊 অগ্রগতি ও বিশ্লেষণ</span><span class="nav-badge" id="nbProg">রিপোর্ট</span>
+      </button>
+      <button type="button" class="nav-item" data-view="packs">
+        <span class="nav-item-left">📦 প্যাক ও ব্যাকআপ (JSON)</span><span class="nav-badge" id="nbPacks">11 প্যাক</span>
+      </button>
+    </nav>
+    <div class="drawer-footer">
+      <div><strong>Dishari Bangla Pro v9.1.0</strong></div>
+      <div>মডুলার ডেটা ইঞ্জিন · ০% ডুপ্লিকেট · অফলাইন রেডি</div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main id="mainContent" class="main-wrap" tabindex="-1">
+
+    <!-- 1. EXECUTIVE DASHBOARD -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="ticker">
+        <span class="ticker-tag">আপডেট</span>
+        <div class="ticker-track">
+          <span class="ticker-text">★ ১১টি পূর্ণাঙ্গ ১০/১০ কনটেন্ট প্যাক লোড সম্পন্ন: ১,৭৫০+ হাতে-তৈরি বাইলিঙ্গুয়াল প্রশ্ন, ৪৫টি টেক্সটবুক অধ্যায়, ১৮টি আসল ফুল-মার্ক CBT মক (পঞ্চায়েত ৮৫×১৫ সম্পূর্ণ + ক্লার্কশিপ/WBCS ১০০ + WBP মেগা ১০০ + ভাষা ৫০), ১২টি বর্ণনামূলক নমুনা ও ৫০০ ভোকাবুলারি ভান্ডার ★</span>
+        </div>
+      </div>
+
+      <div class="hero-banner">
+        <div>
+          <h1>দিশারী বাংলা — ১০/১০ এক্সাম কমান্ড সেন্টার</h1>
+          <p>পশ্চিমবঙ্গ গ্রাম পঞ্চায়েত (WBPRMS), WBCS, WBPSC Clerkship, Primary TET, School SI ও WBP/KP-র জন্য পাঠ্যবই-মানের ৪৫টি গভীর নোটস, ১৮টি আসল ফুল-মার্ক CBT মক টেস্ট এবং ১,৭৫০+ যাচাইকৃত প্রশ্নভান্ডার।</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-accent" data-goto="panchayat">🏛️ পঞ্চায়েত মেগা হাব</button>
+            <button type="button" class="btn btn-outline" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" data-goto="notes">📖 ৪৫ অধ্যায়ের নোটস পড়ো</button>
+            <button type="button" class="btn btn-outline" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);" data-goto="mocks">⏱️ ফুল মক টেস্ট দাও</button>
+          </div>
+        </div>
+        <div class="countdown-box">
+          <div class="cd-title">🔥 পরবর্তী সাপ্তাহিক মেগা মক (রবিবার রাত ৮:০০)</div>
+          <div class="cd-grid">
+            <div class="cd-cell"><div id="cdD" class="cd-num">00</div><div class="cd-lbl">দিন</div></div>
+            <div class="cd-cell"><div id="cdH" class="cd-num">00</div><div class="cd-lbl">ঘণ্টা</div></div>
+            <div class="cd-cell"><div id="cdM" class="cd-num">00</div><div class="cd-lbl">মিনিট</div></div>
+            <div class="cd-cell"><div id="cdS" class="cd-num">00</div><div class="cd-lbl">সেকেন্ড</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:18px;">
+        <div class="kpi-card">
+          <div id="kpiQs" class="kpi-val">1750</div>
+          <div class="kpi-lbl">হাতে-তৈরি বাইলিঙ্গুয়াল প্রশ্ন</div>
+          <div class="kpi-sub">০% ডুপ্লিকেট · গাণিতিকভাবে যাচাইকৃত</div>
+        </div>
+        <div class="kpi-card">
+          <div id="kpiNotes" class="kpi-val">0 / 45</div>
+          <div class="kpi-lbl">পূর্ণাঙ্গ নোটস অধ্যায় সম্পন্ন</div>
+          <div class="kpi-sub">২,৭২,৭০০+ অক্ষর · Exam Traps সহ</div>
+        </div>
+        <div class="kpi-card">
+          <div id="kpiMocks" class="kpi-val">0</div>
+          <div class="kpi-lbl">সম্পন্ন CBT মক টেস্ট</div>
+          <div id="kpiAccSub" class="kpi-sub">গড় সঠিকতা: ০%</div>
+        </div>
+        <div class="kpi-card">
+          <div id="kpiVocab" class="kpi-val">512</div>
+          <div class="kpi-lbl">বর্ণনামূলক ও ভোকাবুলারি ভল্ট</div>
+          <div class="kpi-sub">১২ মডেল উত্তর + ৫০০ শব্দভান্ডার</div>
+        </div>
+      </div>
+
+      <div class="dash-split">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <h2 class="card-title">🚀 দ্রুত শুরু করো (আসল ফুল-মার্ক মক টেস্ট)</h2>
+            <div id="dashQuickMocks" class="grid-2"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>⚡ আজকের বাছাইকৃত প্র্যাকটিস (Daily PYQ)</span>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span id="dailyIdx" class="badge badge-blue">1 / 20</span>
+                <button type="button" id="dailyPrev" class="btn btn-outline btn-sm">◀ পূর্ববর্তী</button>
+                <button type="button" id="dailyNext" class="btn btn-primary btn-sm">পরবর্তী ▶</button>
+              </div>
+            </div>
+            <div id="dailyQuestionHost"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <h2 class="card-title">🎯 দৈনিক স্টাডি লক্ষ্য <span id="goalPctBadge" class="badge badge-green">0%</span></h2>
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+              <svg width="74" height="74" viewBox="0 0 80 80" style="flex-shrink:0;">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="var(--border)" stroke-width="8"></circle>
+                <circle id="goalRing" cx="40" cy="40" r="32" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"></circle>
+                <text id="goalRingText" x="40" y="45" text-anchor="middle" font-size="16" font-weight="800" fill="var(--text)">0%</text>
+              </svg>
+              <div style="font-size:0.86rem;color:var(--muted);">প্রতিদিন ছোট ছোট লক্ষ্য পূরণ করলে পরীক্ষার আগে পুরো সিলেবাস অনায়াসে শেষ হবে।</div>
+            </div>
+            <div id="dailyGoalsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">📦 লোডকৃত কনটেন্ট প্যাক</h2>
+            <div id="dashPacksStatus" style="display:flex;flex-direction:column;gap:8px;font-size:0.86rem;"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">🕒 সাম্প্রতিক মক ফলাফল</h2>
+            <div id="dashRecentMocks" style="font-size:0.88rem;color:var(--muted);">এখনও কোনো মক টেস্ট দেওয়া হয়নি।</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PANCHAYAT MEGA HUB -->
+    <section id="view-panchayat" class="view-section">
+      <div class="card" style="margin-bottom:16px;background:linear-gradient(125deg, var(--primary-soft), var(--accent-soft));">
+        <h2 style="margin:0 0 6px;">🏛️ পশ্চিমবঙ্গ গ্রাম পঞ্চায়েত (WBPRMS) — মেগা প্রস্তুতি হাব</h2>
+        <p style="margin:0;color:var(--muted);font-size:0.93rem;">Executive Assistant, Secretary, Sahayak, Nirman Sahayak, Accounts Clerk, DEO এবং GP Karmee-র জন্য আসল ৮৫-নম্বরের ১৫/১৫ সম্পূর্ণ ফুল মক সেট, ৩৩+ গভীর মাস্টার অধ্যায় এবং ১৫-নম্বরের DLSC ইন্টারভিউ গাইড।</p>
+      </div>
+
+      <h3 style="margin:0 0 10px;">🎯 আসল ৮৫-নম্বরের ফুল-মার্ক CBT মক টেস্ট (৯০ মিনিট · -০.২৫ নেগেটিভ)</h3>
+      <div id="panchayatMocksGrid" class="grid-3" style="margin-bottom:20px;"></div>
+
+      <h3 style="margin:0 0 10px;">⚡ পঞ্চায়েত বিষয়ভিত্তিক র‍্যাপিড ড্রিল ও পোস্ট স্পেশাল</h3>
+      <div id="panchayatDrillsGrid" class="grid-4" style="margin-bottom:20px;"></div>
+
+      <h3 style="margin:0 0 10px;">📖 পঞ্চায়েত মাস্টার নোটস (সকল গভীর অধ্যায়)</h3>
+      <div id="panchayatNotesGrid" class="grid-3"></div>
+    </section>
+
+    <!-- 3. FULL MOCK TESTS & CUSTOM BUILDER -->
+    <section id="view-mocks" class="view-section">
+      <div class="card" style="margin-bottom:16px;">
+        <h2 class="card-title">⏱️ আসল ফুল-মার্ক CBT মক টেস্ট ভান্ডার (TCS iON / WBPSC / WBPRMS প্যাটার্ন)</h2>
+        <div id="allMocksGrid" class="grid-3"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <h2 class="card-title">🛠️ অসীম কাস্টম মক টেস্ট বিল্ডার</h2>
+        <div class="filter-bar">
+          <select id="cbSubject" class="select"><option value="ALL">সব বিষয় (Mixed)</option></select>
+          <select id="cbDifficulty" class="select">
+            <option value="ALL">সব স্তর (Easy–Hard)</option>
+            <option value="Hard">কেবল কঠিন (Hard)</option>
+            <option value="Moderate">মাঝারি (Moderate)</option>
+          </select>
+          <select id="cbCount" class="select">
+            <option value="15">১৫ প্রশ্ন (১৫ মিনিট)</option>
+            <option value="25" selected>২৫ প্রশ্ন (২৫ মিনিট)</option>
+            <option value="50">৫০ প্রশ্ন (৪৫ মিনিট)</option>
+            <option value="85">৮৫ প্রশ্ন (৯০ মিনিট)</option>
+            <option value="100">১০০ প্রশ্ন (৯০ মিনিট)</option>
+          </select>
+          <select id="cbNeg" class="select">
+            <option value="0.25" selected>নেগেটিভ: -0.25</option>
+            <option value="0.33">নেগেটিভ: -0.33 (WBCS)</option>
+            <option value="0">নেগেটিভ নেই (0)</option>
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.88rem;font-weight:600;">
+            <input type="checkbox" id="cbUnseen" /> শুধু অদেখা প্রশ্ন নাও
+          </label>
+          <button type="button" id="cbStartBtn" class="btn btn-primary">▶️ কাস্টম মক শুরু করো</button>
+          <button type="button" id="cbWrongBtn" class="btn btn-danger">🔁 ভুল প্রশ্ন রি-টেস্ট (<span id="wrongCountSpan">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📚 বিষয়ভিত্তিক মিনি-মক অ্যারেনা</h2>
+        <div id="subjectMocksGrid" class="grid-4"></div>
+      </div>
+    </section>
+
+    <!-- 4. FULL NOTES VAULT (21 CHAPTERS) -->
+    <section id="view-notes" class="view-section">
+      <div class="filter-bar no-print">
+        <input id="noteSearch" class="input" style="flex:1;min-width:220px;" placeholder="নোটস খুঁজুন (যেমন: ধারা ১২, MGNREGA, সন্ধি, সান্দাকফু, NEP 2020)..." />
+        <div id="noteExamChips" class="chip-row" style="margin:0;"></div>
+      </div>
+      <div class="notes-layout">
+        <aside class="notes-toc no-print">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:0.92rem;">সূচিপত্র (<span id="tocCount">45</span> অধ্যায়)</strong>
+            <span id="tocDoneBadge" class="badge badge-green">0 সম্পন্ন</span>
+          </div>
+          <div class="prog-track" style="margin-bottom:10px;"><div id="tocProgFill" class="prog-fill" style="width:0%"></div></div>
+          <div id="notesTocList"></div>
+        </aside>
+        <article id="noteReaderHost" class="note-reader"></article>
+      </div>
+    </section>
+
+    <!-- 5. QUESTION BANK (1,750+) -->
+    <section id="view-qbank" class="view-section">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title">
+          <span>❓ যাচাইকৃত বাইলিঙ্গুয়াল প্রশ্নব্যাংক (<span id="qbTotalBadge">1750</span> প্রশ্ন)</span>
+          <button type="button" id="qbStartFilteredMock" class="btn btn-accent btn-sm">▶️ ফিল্টার করা প্রশ্ন থেকে মক টেস্ট দাও</button>
+        </div>
+        <div id="qbSubjectChips" class="chip-row"></div>
+        <div class="filter-bar" style="margin-bottom:0;">
+          <input id="qbSearch" class="input" style="flex:1;min-width:200px;" placeholder="প্রশ্ন, টপিক বা ব্যাখ্যা খুঁজুন..." />
+          <select id="qbDiff" class="select">
+            <option value="ALL">সব কাঠিন্য</option>
+            <option value="Hard">কঠিন (Hard)</option>
+            <option value="Moderate">মাঝারি (Moderate)</option>
+          </select>
+          <select id="qbMode" class="select">
+            <option value="ALL">সব প্রশ্ন</option>
+            <option value="BOOKMARK">শুধু বুকমার্ক করা</option>
+            <option value="WRONG">শুধু ভুল করা প্রশ্ন</option>
+          </select>
+          <span id="qbMatchInfo" class="badge badge-blue">1750টি মিলেছে</span>
+        </div>
+      </div>
+      <div id="qbListHost"></div>
+      <div id="qbPager" style="display:flex;justify-content:center;align-items:center;gap:10px;margin-top:16px;"></div>
+    </section>
+
+    <!-- 6. DESCRIPTIVE & 500 VOCABULARY VAULT -->
+    <section id="view-descriptive" class="view-section">
+      <div class="chip-row" role="tablist" aria-label="বর্ণনামূলক ও ভোকাবুলারি বিভাগ">
+        <button type="button" class="chip active" role="tab" aria-selected="true" data-dtab="models">✍️ ১২টি পূর্ণাঙ্গ বর্ণনামূলক নমুনা</button>
+        <button type="button" class="chip" role="tab" aria-selected="false" data-dtab="vocab">📘 ৫০০ ভোকাবুলারি, বাগধারা ও বানান ভান্ডার</button>
+      </div>
+      <div id="descModelsPanel">
+        <div id="descCatChips" class="chip-row"></div>
+        <div id="descModelsList" style="display:flex;flex-direction:column;gap:16px;"></div>
+      </div>
+      <div id="vocabVaultPanel" style="display:none;">
+        <div class="card">
+          <div class="filter-bar">
+            <input id="vocabSearch" class="input" style="flex:1;min-width:220px;" placeholder="ইংরেজি বা বাংলা শব্দ, বাগধারা, বানান খুঁজুন..." />
+            <select id="vocabCat" class="select">
+              <option value="engSynAnt">English Synonyms & Antonyms (100)</option>
+              <option value="engOneWord">English One-Word Substitutions (80)</option>
+              <option value="engIdiomsPhrasal">English Idioms & Phrasal Verbs (80)</option>
+              <option value="benBagdhara">বাংলা বাগধারা (80)</option>
+              <option value="benEkKothay">বাংলা এক কথায় প্রকাশ (80)</option>
+              <option value="benSpelling">বাংলা শুদ্ধ-অশুদ্ধ বানান (40)</option>
+              <option value="benAntonyms">বাংলা বিপরীত শব্দ (40)</option>
+            </select>
+            <span id="vocabCountBadge" class="badge badge-blue">100 টি</span>
+          </div>
+          <div id="vocabTableHost" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SYLLABUS TRACKER (8 EXAMS) -->
+    <section id="view-syllabus" class="view-section">
+      <div class="card" style="margin-bottom:14px;">
+        <h2 class="card-title">📋 ৮টি পশ্চিমবঙ্গ সরকারি পরীক্ষার সম্পূর্ণ সিলেবাস ট্র্যাকার</h2>
+        <div id="sylExamChips" class="chip-row" style="margin-bottom:0;"></div>
+      </div>
+      <div id="syllabusDetailHost"></div>
+    </section>
+
+    <!-- 8. PROGRESS & ANALYTICS -->
+    <section id="view-progress" class="view-section">
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <h2 class="card-title">📊 বিষয়ভিত্তিক দক্ষতা ও সঠিকতা</h2>
+          <div id="progSubjectBars"></div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">🏆 সামগ্রিক প্রস্তুতি সারাংশ</h2>
+          <div id="progSummaryBox"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">🧾 মক টেস্টের সম্পূর্ণ ইতিহাস (বিস্তারিত উত্তর দেখতে ক্লিক করো)</h2>
+        <div id="progHistoryHost" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 9. CONTENT PACKS & JSON BACKUP MANAGER -->
+    <section id="view-packs" class="view-section">
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <h2 class="card-title">📥 নতুন JSON কনটেন্ট প্যাক ইমপোর্ট করো</h2>
+          <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">যেকোনো নতুন <code>pack*.json</code> ফাইল আপলোড করলে তা স্বয়ংক্রিয়ভাবে ডুপ্লিকেট বাদ দিয়ে তোমার পোর্টালে যুক্ত হয়ে যাবে (এবং GitHub Pages-এ <code>data/manifest.json</code>-এ নাম যোগ করলেও অটো-লোড হবে)।</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input type="file" id="packFileInput" accept=".json" class="input" aria-label="নতুন JSON কনটেন্ট প্যাক ফাইল নির্বাচন করুন" />
+            <button id="exportProgressBtn" class="btn btn-outline" type="button">💾 প্রোগ্রেস ব্যাকআপ এক্সপোর্ট</button>
+            <label for="importProgressInput" class="btn btn-outline" style="cursor:pointer;">📂 ব্যাকআপ রিস্টোর</label>
+            <input type="file" id="importProgressInput" accept=".json" style="display:none;" aria-label="প্রোগ্রেস ব্যাকআপ JSON ইমপোর্ট করুন" />
+            <button id="clearCustomPacksBtn" class="btn btn-outline btn-sm" type="button">🧹 কাস্টম প্যাক মুছুন</button>
+            <button id="resetProgressBtn" class="btn btn-danger btn-sm" type="button">🗑️ প্রোগ্রেস রিসেট</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">🩺 সিস্টেম হেলথ ও ডেটা ডায়াগনস্টিকস</h2>
+          <div id="diagBox" style="font-size:0.88rem;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">📦 সক্রিয় কনটেন্ট প্যাকসমূহ</h2>
+        <div id="packsTableHost" class="table-wrap"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Full-Screen CBT Mock Test Overlay -->
+  <div id="cbtOverlay" class="cbt-overlay" role="dialog" aria-modal="true" aria-labelledby="cbtTitle">
+    <div class="cbt-header">
+      <div>
+        <div id="cbtTitle" style="font-weight:800;font-size:1rem;">মক টেস্ট</div>
+        <div id="cbtSubInfo" style="font-size:0.78rem;opacity:0.85;">নেগেটিভ মার্কিং: -0.25</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div id="cbtTimer" class="cbt-timer">00:00</div>
+        <button type="button" id="cbtSubmitTopBtn" class="btn btn-accent btn-sm">সাবমিট করো</button>
+        <button type="button" id="cbtExitBtn" class="btn btn-danger btn-sm">✕ বন্ধ</button>
+      </div>
+    </div>
+    <div id="cbtSecBar" class="cbt-secbar"></div>
+    <div class="cbt-body">
+      <div id="cbtMainArea" class="cbt-main"></div>
+      <aside class="cbt-side">
+        <div style="font-weight:800;font-size:0.9rem;">কোয়েশ্চেন প্যালেট</div>
+        <div id="cbtPalLegend" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:0.74rem;"></div>
+        <div id="cbtPalGrid" class="pal-grid"></div>
+      </aside>
+    </div>
+    <div class="cbt-footer">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="cbtPrevBtn" class="btn btn-outline btn-sm">◀ পূর্ববর্তী</button>
+        <button type="button" id="cbtMarkBtn" class="btn btn-warn btn-sm">🔖 রিভিউ মার্ক</button>
+        <button type="button" id="cbtClearBtn" class="btn btn-outline btn-sm">🧹 উত্তর মুছুন</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="cbtSaveNextBtn" class="btn btn-primary btn-sm">সেভ ও পরবর্তী ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Confirmation Modal -->
+  <div id="submitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle">
+    <div class="modal-card">
+      <h3 id="submitModalTitle" style="margin:0 0 10px;">📝 মক টেস্ট সাবমিট করতে চাও?</h3>
+      <div id="submitSummary" style="margin-bottom:16px;font-size:0.92rem;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" id="modalCancelBtn" class="btn btn-outline">ফিরে যাও</button>
+        <button type="button" id="modalConfirmBtn" class="btn btn-accent">হ্যাঁ, সাবমিট ও ফলাফল দেখো</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scorecard / Review Modal View (full-screen scrollable overlay) -->
+  <div id="resultOverlay" class="cbt-overlay" role="dialog" aria-modal="true" aria-labelledby="resHeaderTitle" style="overflow-y:auto;">
+    <div class="cbt-header no-print">
+      <div id="resHeaderTitle" style="font-weight:800;font-size:1rem;">মক টেস্ট ফলাফল ও বিশ্লেষণ</div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="resPrintBtn" class="btn btn-outline btn-sm" style="background:#fff;color:#0f172a;">🖨️ প্রিন্ট</button>
+        <button type="button" id="resRetestWrongBtn" class="btn btn-warn btn-sm">🔁 ভুল প্রশ্ন রি-টেস্ট</button>
+        <button type="button" id="resCloseBtn" class="btn btn-danger btn-sm">✕ বন্ধ</button>
+      </div>
+    </div>
+    <div id="resBody" class="main-wrap" style="width:100%;padding-top:18px;"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Offline Fallback Bundle (works when double-clicked via file://; http/https uses data/manifest.json) -->
+  <script src="./data/packs_bundle.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
